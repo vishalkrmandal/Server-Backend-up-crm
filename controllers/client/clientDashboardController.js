@@ -5,6 +5,9 @@ const Deposit = require('../../models/Deposit');
 const Withdrawal = require('../../models/Withdrawal');
 const Transfer = require('../../models/client/Transfer');
 const mongoose = require('mongoose');
+// Get commission statistics
+const IBCommission = require('../../models/IBCommission');
+const IBWithdrawal = require('../../models/IBWithdrawal');
 
 /**
  * Get dashboard overview statistics
@@ -323,164 +326,11 @@ const getAccountPerformance = async (req, res) => {
     }
 };
 
-// Get all transaction history - no pagination
-// const getTransactionHistory = async (req, res) => {
-//     try {
-//         const userId = req.user._id;
-//         const {
-//             type = 'all',
-//             status = 'all',
-//             search = '',
-//             startDate,
-//             endDate
-//         } = req.query;
-
-//         let transactions = [];
-
-//         // Build filters
-//         const baseFilter = { user: userId };
-//         const statusFilter = status !== 'all' ? { status } : {};
-
-//         // Date filter
-//         let dateFilter = {};
-//         if (startDate && endDate) {
-//             dateFilter = {
-//                 createdAt: {
-//                     $gte: new Date(startDate),
-//                     $lte: new Date(endDate)
-//                 }
-//             };
-//         }
-
-//         if (type === 'all' || type === 'deposit') {
-//             const deposits = await Deposit.find({ ...baseFilter, ...statusFilter, ...dateFilter })
-//                 .populate('account', 'mt5Account name accountType')
-//                 .sort({ createdAt: -1 })
-//                 .lean();
-
-//             const depositTransactions = deposits.map(deposit => ({
-//                 _id: deposit._id,
-//                 type: 'Deposit',
-//                 amount: deposit.amount,
-//                 formattedAmount: `+$${deposit.amount.toFixed(2)}`,
-//                 account: deposit.account?.mt5Account || 'Unknown',
-//                 accountName: deposit.account?.name || 'Unknown',
-//                 status: deposit.status,
-//                 date: deposit.approvedDate || deposit.createdAt,
-//                 method: deposit.paymentType || 'Unknown',
-//                 createdAt: deposit.createdAt
-//             }));
-
-//             transactions.push(...depositTransactions);
-//         }
-
-//         if (type === 'all' || type === 'withdrawal') {
-//             const withdrawals = await Withdrawal.find({ ...baseFilter, ...statusFilter, ...dateFilter })
-//                 .populate('account', 'mt5Account name accountType')
-//                 .sort({ createdAt: -1 })
-//                 .lean();
-
-//             const withdrawalTransactions = withdrawals.map(withdrawal => ({
-//                 _id: withdrawal._id,
-//                 type: 'Withdrawal',
-//                 amount: withdrawal.amount,
-//                 formattedAmount: `-$${withdrawal.amount.toFixed(2)}`,
-//                 account: withdrawal.account?.mt5Account || withdrawal.accountNumber || 'Unknown',
-//                 accountName: withdrawal.account?.name || 'Unknown',
-//                 status: withdrawal.status,
-//                 date: withdrawal.approvedDate || withdrawal.createdAt,
-//                 method: withdrawal.paymentMethod || 'Unknown',
-//                 createdAt: withdrawal.createdAt
-//             }));
-
-//             transactions.push(...withdrawalTransactions);
-//         }
-
-//         // Apply search filter
-//         if (search) {
-//             transactions = transactions.filter(t =>
-//                 t.account.toLowerCase().includes(search.toLowerCase()) ||
-//                 t.accountName.toLowerCase().includes(search.toLowerCase()) ||
-//                 t.method.toLowerCase().includes(search.toLowerCase()) ||
-//                 t.type.toLowerCase().includes(search.toLowerCase())
-//             );
-//         }
-
-//         // Sort by date (most recent first)
-//         transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-//         res.status(200).json({
-//             success: true,
-//             count: transactions.length,
-//             data: transactions
-//         });
-
-//     } catch (error) {
-//         console.error('Error getting transaction history:', error);
-//         res.status(500).json({
-//             success: false,
-//             message: 'Error retrieving transaction history',
-//             error: error.message
-//         });
-//     }
-// };
-
-// Get account details
-// const getAccountDetails = async (req, res) => {
-//     try {
-//         const userId = req.user._id;
-//         const { accountId } = req.params;
-
-//         const account = await Account.findOne({
-//             _id: accountId,
-//             user: userId,
-//             status: true
-//         });
-
-//         if (!account) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: 'Account not found'
-//             });
-//         }
-
-//         // Update balance from external API
-//         await updateAccountBalances([account]);
-
-//         // Fetch updated account
-//         const updatedAccount = await Account.findById(accountId);
-
-//         res.status(200).json({
-//             success: true,
-//             data: {
-//                 _id: updatedAccount._id,
-//                 mt5Account: updatedAccount.mt5Account,
-//                 name: updatedAccount.name,
-//                 accountType: updatedAccount.accountType,
-//                 leverage: updatedAccount.leverage,
-//                 balance: parseFloat((updatedAccount.balance || 0).toFixed(2)),
-//                 equity: parseFloat((updatedAccount.equity || 0).toFixed(2)),
-//                 profitLoss: parseFloat(((updatedAccount.equity || 0) - (updatedAccount.balance || 0)).toFixed(2)),
-//                 groupName: updatedAccount.groupName,
-//                 platform: updatedAccount.platform || 'MetaTrader 5'
-//             },
-//             timestamp: Date.now()
-//         });
-
-//     } catch (error) {
-//         console.error('Error getting account details:', error);
-//         res.status(500).json({
-//             success: false,
-//             message: 'Failed to fetch account details',
-//             error: error.message
-//         });
-//     }
-// };
 
 
 module.exports = {
     getDashboardOverview,
     getRecentTransactions,
     getActiveAccounts,
-    getAccountPerformance
+    getAccountPerformance,
 };

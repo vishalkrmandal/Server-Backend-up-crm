@@ -12,12 +12,16 @@ const sendEmail = async (options) => {
         auth: {
             user: config.SMTP_USER,
             pass: config.SMTP_PASS
+
+        },
+        tls: {
+            rejectUnauthorized: false
         }
     });
 
     // Define email options
     const mailOptions = {
-        from: `"vishal mandal" <${config.EMAIL_FROM}>`,
+        from: `"zforexlive" <${config.EMAIL_FROM}>`,
         to: options.to,
         subject: options.subject,
         html: options.html
@@ -32,7 +36,7 @@ const sendVerificationEmail = async (user, verificationToken) => {
 
     await sendEmail({
         to: user.email,
-        subject: 'Email Verification',
+        subject: '🔐 Verify Your Email Address - zforexlive',
         html: verificationEmailTemplate(user.firstname, verificationURL)
     });
 };
@@ -42,9 +46,10 @@ const sendVerificationEmail = async (user, verificationToken) => {
 const sendPasswordResetEmail = async (user, resetToken) => {
     const resetURL = `${config.CLIENT_URL}/reset-password/${resetToken}`;
 
+    console.log('Sending password reset email to:', user.email);
     await sendEmail({
         to: user.email,
-        subject: 'Password Reset',
+        subject: '🔒 Password Reset - zforexlive',
         html: passwordResetTemplate(user.firstname, resetURL)
     });
 };

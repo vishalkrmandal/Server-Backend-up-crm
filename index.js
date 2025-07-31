@@ -40,6 +40,8 @@ const tradingRoutes = require('./routes/client/tradingRoutes');
 const adminDashboardRoutes = require('./routes/admin/adminDashboardRoutes');
 const clientDashboardRoutes = require('./routes/client/clientDashboardRoutes');
 const adminIBWithdrawalRoutes = require('./routes/admin/ibWithdrawalRoutes');
+const dailyPerformanceRoutes = require('./routes/client/dailyPerformanceRoutes');
+const copyRoutes = require('./routes/copyRoutes');
 
 // Import the new commission routes
 const commissionRoutes = require('./routes/client/commissionRoutes');
@@ -127,6 +129,13 @@ app.get('/api/sync/status', (req, res) => {
 // IMPORTANT: Add notification middleware BEFORE routes that need it
 app.use(addNotificationTriggers);
 
+
+// app.use('/', (req,res)=>{
+//   res.status(200).json({
+//     message: "welcome to the server"
+//   });
+// })
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/leverages', leverageRoutes);
@@ -154,6 +163,11 @@ app.use('/api/ibclients/withdrawals', ibWithdrawalRoutes);
 app.use('/api/ibclients/ib-configurations', ibClientConfigurationRoutes);
 app.use('/api/trading', tradingRoutes);
 app.use('/api/client/dashboard', clientDashboardRoutes);
+app.use('/api/daily-performance', dailyPerformanceRoutes);
+
+
+// Copy Routes - NEW
+app.use('/api/copy', copyRoutes);
 
 // Commission Routes - NEW
 app.use('/api/ibclients/commission', commissionRoutes);

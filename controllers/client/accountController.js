@@ -2,6 +2,7 @@ const Account = require('../../models/client/Account');
 const User = require('../../models/User');
 const Group = require('../../models/Group');
 const axios = require('axios');
+require('dotenv').config();
 
 // Helper function to generate a random MT5 account with format YYMMDD + 3 random digits
 const generateRandomMT5Account = () => {
@@ -62,7 +63,7 @@ exports.createAccount = async (req, res) => {
 
         // Create payload for external API
         const externalAPIPayload = {
-            Manager_Index: "1",
+            Manager_Index: process.env.Manager_Index || "3",
             MT5Account: mt5Account,
             Name: name,
             Leverage: leverage,
@@ -73,7 +74,7 @@ exports.createAccount = async (req, res) => {
         let externalAPIResponse;
         try {
             externalAPIResponse = await axios.post(
-                'https://api.infoapi.biz/api/mt5/Adduser',
+                `${process.env.MT5_API_URL}/Adduser`,
                 externalAPIPayload
             );
             console.log(externalAPIResponse.data);
@@ -127,7 +128,7 @@ exports.createAccount = async (req, res) => {
             balance: 0,
             equity: 0,
             status: true,
-            managerIndex: "1"
+            managerIndex: process.env.Manager_Index || "3"
         });
 
         // Populate user data for notifications
@@ -203,6 +204,165 @@ exports.getAccount = async (req, res) => {
             success: false,
             message: 'Server error',
             error: error.message
+        });
+    }
+};
+
+// Add this new function after your existing functions
+// @desc    Update account passwords
+// @route   PUT /api/accounts/:accountId/passwords
+// @access  Private
+exports.updateAccountPasswords = async (req, res) => {
+    try {
+        const { accountId } = req.params;
+        const { investor_pwd, master_pwd } = req.body;
+
+        // Find the account
+        const account = await Account.findOne({
+            _id: accountId,
+            user: req.user.id
+        });
+
+        if (!account) {
+            return res.status(404).json({
+                success: false,
+                message: 'Account not found'
+            });
+        }
+
+        const updateData = {};
+        let hasUpdates = false;
+
+        // Update investor password if provided
+        if (investor_pwd) {
+            try {
+                const investorResponse = await axios.get(
+                    `${process.env.MT5_API_URL}/ChangeInvesterPassword`,
+                    {
+                        params: {
+                            Manager_Index: process.env.Manager_Index || "3",
+                            Account: account.mt5Account,
+                            password: investor_pwd
+                        }
+                    }
+                );
+
+                if (investorResponse.data.status === 'success') {
+                    updateData.investor_pwd = investor_pwd;
+                    hasUpdates = true;
+                } else {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Failed to update investor password: ${investorResponse.data.message || 'Unknown error'}`
+                    });
+                }
+            } catch (apiError) {
+                console.error('Error updating investor password:', apiError);
+                return res.status(500).json({
+                    success: false,
+                    message: 'Error updating investor password in external system',
+                    error: apiError.response?.data?.message || apiError.message
+                });
+            }
+        }
+
+        // Update master password if provided
+        if (master_pwd) {
+            try {
+                const masterResponse = await axios.get(
+                    `${process.env.MT5_API_URL}/ChangeMasterPassword`,
+                    {
+                        params: {
+                            Manager_Index: process.env.Manager_Index || "3",
+                            Account: account.mt5Account,
+                            password: master_pwd
+                        }
+                    }
+                );
+
+                if (masterResponse.data.status === 'success') {
+                    updateData.master_pwd = master_pwd;
+                    hasUpdates = true;
+                } else {
+                    return res.status(400).json({
+                        success: false,
+                        message: `Failed to update master password: ${masterResponse.data.message || 'Unknown error'}`
+                    });
+                }
+            } catch (apiError) {
+                console.error('Error updating master password:', apiError);
+                return res.status(500).json({
+                    success: false,
+                    message: 'Error updating master password in external system',
+                    error: apiError.response?.data?.message || apiError.message
+                });
+            }
+        }
+
+        // Update database if any passwords were successfully changed
+        if (hasUpdates) {
+            const updatedAccount = await Account.findByIdAndUpdate(
+                accountId,
+                updateData,
+                { new: true }
+            );
+
+            // Populate user data for notifications
+            await updatedAccount.populate('user', 'firstname lastname email');
+
+            // Trigger notifications for password change
+            if (req.notificationTriggers) {
+                await req.notificationTriggers.handlePasswordChanged({
+                    ...updatedAccount.toObject(),
+                    user: req.user.id,
+                    changedPasswords: Object.keys(updateData)
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                data: updatedAccount,
+                message: 'Password(s) updated successfully'
+            });
+        } else {
+            res.status(400).json({
+                success: false,
+                message: 'No passwords were updated'
+            });
+        }
+    } catch (error) {
+        console.error('Error updating account passwords:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Get user accounts for copy request
+// @route   GET /api/accounts/copy-accounts
+// @access  Private (Client)
+exports.getUserAccountsForCopy = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        // Get user accounts sorted by updatedAt descending
+        const accounts = await Account.find({ user: userId })
+            .select('mt5Account accountType updatedAt')
+            .sort({ updatedAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: accounts.length,
+            data: accounts
+        });
+
+    } catch (error) {
+        console.error('Get user accounts for copy error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error'
         });
     }
 };

@@ -3,6 +3,7 @@
 const Withdrawal = require('../../models/Withdrawal');
 const Account = require('../../models/client/Account');
 const axios = require('axios');
+require('dotenv').config();
 
 // Create new withdrawal request
 exports.createWithdrawal = async (req, res, next) => {
@@ -67,7 +68,7 @@ exports.createWithdrawal = async (req, res, next) => {
             amount,
             paymentMethod,
             bankDetails: paymentMethod === 'bank' ? bankDetails : undefined,
-            eWalletDetails: (paymentMethod === 'skrill' || paymentMethod === 'neteller') ? eWalletDetails : undefined,
+            eWalletDetails: ['usdt', 'ethereum', 'bitcoin', 'tron', 'skrill', 'neteller'].includes(paymentMethod) ? eWalletDetails : undefined,
             status: 'Pending'
         });
 

@@ -228,8 +228,8 @@ class NotificationService {
                 <title>${title}</title>
                 <style>
                     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
-                    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+                    .container { max-width: 650px; margin: 0 auto; padding: 5px; }
+                    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 5px; text-align: center; border-radius: 10px 10px 0 0; }
                     .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; }
                     .notification-badge { background: #28a745; color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; display: inline-block; margin-bottom: 20px; }
                     .details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea; }
@@ -239,7 +239,7 @@ class NotificationService {
             <body>
                 <div class="container">
                     <div class="header">
-                        <h1>🔔 Test CRM Notification</h1>
+                        <h1>🔔 Zforexlive CRM Notification</h1>
                         <p>Important update for your account</p>
                     </div>
                     <div class="content">
@@ -247,7 +247,7 @@ class NotificationService {
                         <h2>Hi ${userName}!</h2>
                         ${content}
                         <div class="footer">
-                            <p>This is an automated notification from Test CRM.</p>
+                            <p>This is an automated notification from Zforexlive CRM.</p>
                             <p>If you have any questions, please contact our support team.</p>
                         </div>
                     </div>
@@ -266,7 +266,9 @@ class NotificationService {
                         <p><strong>MT5 Account:</strong> ${data.mt5Account || 'N/A'}</p>
                         <p><strong>Account Type:</strong> ${data.accountType || 'N/A'}</p>
                         <p><strong>Leverage:</strong> ${data.leverage || 'N/A'}</p>
-                        <p><strong>Platform:</strong> MetaTrader 5</p>
+                        <p><strong>Platform:</strong> ${data.platform || 'N/A'}</p>
+                        <p><strong>Investor Password:</strong> ${data.investorPassword || 'N/A'}</p>
+                        <p><strong>Master Password:</strong> ${data.masterPassword || 'N/A'}</p>
                     </div>
                 `);
 
@@ -292,6 +294,28 @@ class NotificationService {
                         <p><strong>Type:</strong> ${data.updateType || 'N/A'}</p>
                         <p><strong>Message:</strong> ${data.messagePreview || 'N/A'}</p>
                         <p><strong>Status:</strong> ${data.status || 'N/A'}</p>
+                    </div>
+                `);
+
+            // Add this new case after the 'ticket_update' case in the getEmailTemplate function
+            case 'password_changed':
+                const securityColor = '#dc3545'; // Red for security alerts
+                return baseTemplate(`
+                    <p>${message}</p>
+                    <div class="details">
+                        <h3>🔐 Security Update</h3>
+                        <p><strong>MT5 Account:</strong> ${data.mt5Account || 'N/A'}</p>
+                        <p><strong>Account Type:</strong> ${data.accountType || 'N/A'}</p>
+                        <p><strong>Investor Password:</strong> ${data.investor_pwd || 'N/A'}</p>
+                        <p><strong>Master Password:</strong> ${data.master_pwd || 'N/A'}</p>
+                        <p><strong>Platform:</strong> ${data.platform || 'N/A'}</p>
+                        <p><strong>Changed Passwords:</strong> <span style="color: ${securityColor}; font-weight: bold;">${data.changedPasswords ? data.changedPasswords.join(', ') : 'N/A'}</span></p>
+                        <p><strong>Date:</strong> ${data.changeDate || 'N/A'}</p>
+                        <p><strong>Time:</strong> ${data.changeTime || 'N/A'}</p>
+                    </div>
+                    <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0;">
+                        <h4 style="color: #856404; margin: 0 0 10px 0;">🔒 Security Notice</h4>
+                        <p style="margin: 0; color: #856404;">If you did not make this change, please contact our support team immediately.</p>
                     </div>
                 `);
 
