@@ -32,17 +32,15 @@ exports.createCopyRequest = async (req, res) => {
             });
         }
 
-        // Check if there's already a pending request for any of these accounts
+        // Check if any of these accounts already exist in any copy request (regardless of status)
         const existingRequest = await Copy.findOne({
-            user: userId,
-            accounts: { $in: accountIds },
-            status: 'pending'
+            accounts: { $in: accountIds }
         });
 
         if (existingRequest) {
             return res.status(400).json({
                 success: false,
-                message: 'You already have a pending request for one or more of these accounts'
+                message: 'One or more of these accounts are already associated with a copy request'
             });
         }
 
