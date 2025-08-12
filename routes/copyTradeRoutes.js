@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const { protect } = require('../middlewares/auth');
-const masterController = require('../controllers/masterController');
+const masterController = require('../controllers/copyMasterController');
 const copierController = require('../controllers/copierController');
 
 // Master Routes
