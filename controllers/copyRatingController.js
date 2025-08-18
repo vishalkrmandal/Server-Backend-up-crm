@@ -1,4 +1,4 @@
-// Backend/controllers/copyController.js
+// Backend/controllers/copyRatingController.js
 const axios = require('axios');
 const config = require('../config/config');
 require('dotenv').config();
@@ -210,3 +210,65 @@ function generateDummyActivityData(days) {
 
     return data;
 }
+
+// Setup copying
+exports.setupCopying = async (req, res) => {
+    try {
+        const { masterAccount, copierAccount, minInvestment } = req.body;
+
+        // Validate required fields
+        if (!masterAccount || !copierAccount || !minInvestment) {
+            return res.status(400).json({
+                success: false,
+                message: 'Master account, copier account, and minimum investment are required'
+            });
+        }
+
+        // Prepare form data for external API
+        const formData = new FormData();
+        formData.append('userId', process.env.User_Id);
+        formData.append('mt5Account', copierAccount);
+        formData.append('masterAccount', masterAccount);
+        formData.append('min_invest', minInvestment.toString());
+
+        // Call external API to setup copying
+        const response = await axios.post(
+            `${process.env.COPY_API_URL}/api/addAccountToMasterByCheckingBalance`,
+            formData,
+            {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            }
+        );
+
+        // Check if external API returned error
+        if (response.data.error) {
+            return res.status(400).json({
+                success: false,
+                message: response.data.message || 'Failed to setup copying'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: response.data.message || 'Successfully set up copying'
+        });
+
+    } catch (error) {
+        console.error('Error setting up copying:', error);
+
+        // Handle external API errors
+        if (error.response && error.response.data) {
+            return res.status(400).json({
+                success: false,
+                message: error.response.data.message || 'Failed to setup copying'
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        });
+    }
+};

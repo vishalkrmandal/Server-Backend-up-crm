@@ -144,10 +144,10 @@ exports.getMaster = async (req, res) => {
     }
 };
 
-// @desc    Create or update master
+// @desc    Create master
 // @route   POST /api/copy/masters
 // @access  Private
-exports.createOrUpdateMaster = async (req, res) => {
+exports.createMaster = async (req, res) => {
     try {
         const {
             nickname,
@@ -158,7 +158,8 @@ exports.createOrUpdateMaster = async (req, res) => {
             strategyDescription
         } = req.body;
 
-        console.log('Create/Update Master Request:', req.body);
+        console.log('Create Master Request:', req.body);
+
         // Validate required fields
         if (!nickname || !accountId || commission === undefined || minimumInvestment === undefined) {
             return res.status(400).json({
@@ -181,8 +182,77 @@ exports.createOrUpdateMaster = async (req, res) => {
             user: req.user.id
         });
 
-        console.log('Account found:', account);
-        console.log('Account ID:', account._id);
+        if (!account) {
+            return res.status(404).json({
+                success: false,
+                message: 'Account not found or does not belong to you'
+            });
+        }
+
+        // Check if master already exists
+        const checkExistingResponse = await checkIfMasterExists(account.mt5Account);
+        if (checkExistingResponse.exists) {
+            return res.status(400).json({
+                success: false,
+                message: 'Master account already exists'
+            });
+        }
+
+        // Create new master
+        return await createNewMaster(req, res, account, {
+            nickname,
+            commission,
+            minimumInvestment,
+            publicChatLink,
+            strategyDescription
+        });
+
+    } catch (error) {
+        console.error('Create master error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error while creating master'
+        });
+    }
+};
+
+// @desc    Update master
+// @route   PUT /api/copy/masters/:id
+// @access  Private
+exports.updateMaster = async (req, res) => {
+    try {
+        const { id } = req.params; // This would be the master ID or MT5 account number
+        const {
+            nickname,
+            commission,
+            minimumInvestment,
+            publicChatLink,
+            strategyDescription
+        } = req.body;
+
+        console.log('Update Master Request:', req.body, 'ID:', id);
+
+        // Validate required fields
+        if (!nickname || commission === undefined || minimumInvestment === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide nickname, commission, and minimum investment'
+            });
+        }
+
+        // Validate commission range
+        if (commission < 0 || commission > 50) {
+            return res.status(400).json({
+                success: false,
+                message: 'Commission must be between 0% and 50%'
+            });
+        }
+
+        // Find account by MT5 account number
+        const account = await Account.findOne({
+            mt5Account: id,
+            user: req.user.id
+        });
 
         if (!account) {
             return res.status(404).json({
@@ -191,34 +261,29 @@ exports.createOrUpdateMaster = async (req, res) => {
             });
         }
 
-        // Check if master already exists by calling the external API
+        // Check if master exists
         const checkExistingResponse = await checkIfMasterExists(account.mt5Account);
-        console.log('Check existing master response1:', checkExistingResponse);
-        if (checkExistingResponse.exists) {
-            // Master exists, update it
-            return await updateExistingMaster(req, res, account, {
-                nickname,
-                commission,
-                minimumInvestment,
-                publicChatLink,
-                strategyDescription
-            });
-        } else {
-            // Master doesn't exist, create new one
-            return await createNewMaster(req, res, account, {
-                nickname,
-                commission,
-                minimumInvestment,
-                publicChatLink,
-                strategyDescription
+        if (!checkExistingResponse.exists) {
+            return res.status(404).json({
+                success: false,
+                message: 'Master account not found'
             });
         }
 
+        // Update existing master
+        return await updateExistingMaster(req, res, account, {
+            nickname,
+            commission,
+            minimumInvestment,
+            publicChatLink,
+            strategyDescription
+        });
+
     } catch (error) {
-        console.error('Create/Update master error:', error);
+        console.error('Update master error:', error);
         res.status(500).json({
             success: false,
-            message: 'Server error while creating/updating master'
+            message: 'Server error while updating master'
         });
     }
 };
