@@ -44,6 +44,7 @@ const dailyPerformanceRoutes = require('./routes/client/dailyPerformanceRoutes')
 const copyRoutes = require('./routes/copyRoutes');
 const copyTradeRoutes = require('./routes/copyTradeRoutes');
 const copyRatingRoutes = require('./routes/copyRatingRoutes');
+const copyCopierRoutes = require('./routes/copyCopierRoutes');
 
 // Import the new commission routes
 const commissionRoutes = require('./routes/client/commissionRoutes');
@@ -172,6 +173,7 @@ app.use('/api/daily-performance', dailyPerformanceRoutes);
 app.use('/api/copy', copyRoutes);
 app.use('/api/copy-trade', copyTradeRoutes);
 app.use('/api/copy-rating', copyRatingRoutes);
+app.use('/api/copy-copier', copyCopierRoutes);
 
 // Commission Routes - NEW
 app.use('/api/ibclients/commission', commissionRoutes);
