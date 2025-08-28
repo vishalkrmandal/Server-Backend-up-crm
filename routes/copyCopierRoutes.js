@@ -11,7 +11,7 @@ const { protect, authorize } = require('../middlewares/auth');
 
 // Protect all routes
 router.use(protect);
-router.use(authorize('client'));
+router.use(authorize('client', 'admin'));
 
 // @desc    Get all masters and their copiers
 // @route   POST /api/copy-trading/masters-copiers

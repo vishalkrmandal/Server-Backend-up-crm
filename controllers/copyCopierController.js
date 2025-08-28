@@ -8,10 +8,19 @@ const COPY_API_URL = process.env.COPY_API_URL || 'https://copyapi.infoapi.biz';
 exports.getMastersAndCopiers = async (req, res) => {
     try {
 
-        // Get user's accounts from Account table
-        const userAccounts = await Account.find({
-            user: req.user.id,
-        }).select('mt5Account');
+
+        let userAccounts;
+
+        // Check if user is admin
+        if (req.user.role === 'admin') {
+            // If admin, get all accounts from Account table
+            userAccounts = await Account.find({}).select('mt5Account');
+        } else {
+            // If regular user, get only their accounts
+            userAccounts = await Account.find({
+                user: req.user.id,
+            }).select('mt5Account');
+        }
 
         // Extract account numbers and convert to numbers
         const accountNumbers = userAccounts.map(account => parseInt(account.mt5Account));
@@ -22,7 +31,7 @@ exports.getMastersAndCopiers = async (req, res) => {
                 success: true,
                 count: 0,
                 data: [],
-                message: 'No accounts found for this user'
+                message: req.user.role === 'admin' ? 'No accounts found in the system' : 'No accounts found for this user'
             });
         }
 

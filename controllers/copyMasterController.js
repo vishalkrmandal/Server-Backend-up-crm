@@ -1,10 +1,6 @@
 // Backend/controllers/masterController.js
-const Master = require('../models/Master');
-const Copier = require('../models/Copier');
 const Copy = require('../models/Copy');
 const Account = require('../models/client/Account');
-const User = require('../models/User');
-const CopyTrade = require('../models/CopyTrade');
 require('dotenv').config();
 const axios = require('axios');
 
@@ -39,10 +35,19 @@ const axios = require('axios');
 // @access  Private
 exports.getMasters = async (req, res) => {
     try {
-        // Get user's accounts from Account table
-        const userAccounts = await Account.find({
-            user: req.user.id,
-        }).select('mt5Account');
+
+        let userAccounts;
+
+        // Check if user is admin
+        if (req.user.role === 'admin') {
+            // If admin, get all accounts from Account table
+            userAccounts = await Account.find({}).select('mt5Account');
+        } else {
+            // If regular user, get only their accounts
+            userAccounts = await Account.find({
+                user: req.user.id,
+            }).select('mt5Account');
+        }
 
         // Extract account numbers and convert to numbers
         const accountNumbers = userAccounts.map(account => parseInt(account.mt5Account));
@@ -53,7 +58,7 @@ exports.getMasters = async (req, res) => {
                 success: true,
                 count: 0,
                 data: [],
-                message: 'No accounts found for this user'
+                message: req.user.role === 'admin' ? 'No accounts found in the system' : 'No accounts found for this user'
             });
         }
 
@@ -102,7 +107,8 @@ exports.getMasters = async (req, res) => {
         res.status(200).json({
             success: true,
             count: transformedData.length,
-            data: transformedData
+            data: transformedData,
+            isAdmin: req.user.role === 'admin' // Optional: let frontend know if this is admin view
         });
     } catch (error) {
         console.error('Get masters error:', error);
@@ -118,11 +124,13 @@ exports.getMasters = async (req, res) => {
 // @access  Private
 exports.getMaster = async (req, res) => {
     try {
-
         // Use the ID from params as the MT5Account number
+        console.log('Get master request for ID:', req.params.id);
         const response = await axios.get(
             `${process.env.COPY_API_URL}/api/getMasterDetailsByAccount?MT5Account=${req.params.id}`
         );
+
+        console.log('Get master response:', response.data);
 
         if (!response.data.success) {
             return res.status(404).json({
@@ -249,15 +257,24 @@ exports.updateMaster = async (req, res) => {
         }
 
         // Find account by MT5 account number
-        const account = await Account.findOne({
-            mt5Account: id,
-            user: req.user.id
-        });
+        // If user is admin, find any account with the MT5 account number
+        // If user is not admin, find account that belongs to the user
+        let accountQuery = { mt5Account: id };
+
+        if (req.user.role !== 'admin') {
+            accountQuery.user = req.user.id;
+        }
+
+        const account = await Account.findOne(accountQuery);
 
         if (!account) {
+            const errorMessage = req.user.role === 'admin'
+                ? 'Account not found'
+                : 'Account not found or does not belong to you';
+
             return res.status(404).json({
                 success: false,
-                message: 'Account not found or does not belong to you'
+                message: errorMessage
             });
         }
 
@@ -284,6 +301,127 @@ exports.updateMaster = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Server error while updating master'
+        });
+    }
+};
+
+
+// @desc    Delete master
+// @route   DELETE /api/copy-trade/masters/:id
+// @access  Private
+exports.deleteMaster = async (req, res) => {
+    try {
+        const { id } = req.params; // This should be the MT5 account number
+
+        // Find account by MT5 account number to verify ownership
+        const account = await Account.findOne({
+            mt5Account: id,
+        });
+
+        if (!account) {
+            return res.status(404).json({
+                success: false,
+                message: 'Account not found.'
+            });
+        }
+
+        // Check if master exists in external API
+        const checkExistingResponse = await checkIfMasterExists(account.mt5Account);
+        if (!checkExistingResponse.exists) {
+            return res.status(404).json({
+                success: false,
+                message: 'Master account not found'
+            });
+        }
+
+        // Check if master has active copiers by calling external API
+        // try {
+        //     const masterDetailsResponse = await axios.post(`${process.env.COPY_API_URL}/api/getMasterDetailsByAccounts`, {
+        //         userId: parseInt(process.env.User_Id),
+        //         masterAccounts: [parseInt(account.mt5Account)]
+        //     });
+
+        //     if (masterDetailsResponse.data.masterAccountsData && masterDetailsResponse.data.masterAccountsData.length > 0) {
+        //         const masterData = masterDetailsResponse.data.masterAccountsData[0];
+        //         const activeCopiers = masterData.copiers.filter(copier => copier.status === 'active');
+
+        //         if (activeCopiers.length > 0) {
+        //             return res.status(400).json({
+        //                 success: false,
+        //                 message: `Cannot delete master with ${activeCopiers.length} active copiers. Please ensure all copiers disconnect first.`
+        //             });
+        //         }
+        //     }
+        // } catch (error) {
+        //     console.warn('Could not check copiers status:', error.message);
+        //     // Continue with deletion even if we can't check copiers
+        // }
+
+        // Delete from external API
+        try {
+            const formData = new FormData();
+            formData.append('masterccount', account.mt5Account.toString());
+
+            const deleteResponse = await axios.post(`${process.env.COPY_API_URL}/api/deleteMasterAccount`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+
+            console.log('Delete API Response:', deleteResponse.data);
+
+            if (deleteResponse.data.error) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Failed to delete master account from external API'
+                });
+            }
+
+        } catch (apiError) {
+            console.error('External API delete error:', apiError.response?.data || apiError.message);
+            return res.status(500).json({
+                success: false,
+                message: 'Error deleting master account from external API: ' + (apiError.response?.data?.message || apiError.message)
+            });
+        }
+
+        // If external API deletion was successful, update local database
+        try {
+            // Find and update Copy record
+            const copyRecord = await Copy.findOne({
+                accounts: account._id,
+                copyType: 'Master',
+                status: 'accepted'
+            });
+
+            if (copyRecord) {
+                // Remove the account from the Copy record or set status to inactive
+                if (copyRecord.accounts.length === 1) {
+                    // If this is the only account, set status to inactive
+                    copyRecord.status = 'inactive';
+                } else {
+                    // If there are multiple accounts, remove this one
+                    copyRecord.accounts = copyRecord.accounts.filter(acc => !acc.equals(account._id));
+                }
+                await copyRecord.save();
+            }
+
+        } catch (dbError) {
+            console.error('Database update error after API deletion:', dbError);
+            // Log the error but don't fail the request since external deletion succeeded
+            console.warn('Master deleted from external API but local database update failed');
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Master account deleted successfully'
+        });
+
+    } catch (error) {
+        console.error('Delete master error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error while deleting master'
         });
     }
 };
@@ -538,169 +676,161 @@ async function createNewMaster(req, res, account, masterData) {
 // @desc    Get master copiers details
 // @route   GET /api/copy/masters/:id/copiers
 // @access  Private
-exports.getMasterCopiers = async (req, res) => {
-    try {
-        const master = await Master.findOne({
-            _id: req.params.id,
-            user: req.user.id
-        })
-            .populate('copiers.copierUserId', 'firstname lastname')
-            .populate('copiers.copierAccountId', 'accountNumber balance');
+// exports.getMasterCopiers = async (req, res) => {
+//     try {
+//         const master = await Master.findOne({
+//             _id: req.params.id,
+//             user: req.user.id
+//         })
+//             .populate('copiers.copierUserId', 'firstname lastname')
+//             .populate('copiers.copierAccountId', 'accountNumber balance');
 
-        if (!master) {
-            return res.status(404).json({
-                success: false,
-                message: 'Master not found'
-            });
-        }
+//         if (!master) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: 'Master not found'
+//             });
+//         }
 
-        res.status(200).json({
-            success: true,
-            data: master.copiers
-        });
-    } catch (error) {
-        console.error('Get master copiers error:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Server error while fetching master copiers'
-        });
-    }
-};
+//         res.status(200).json({
+//             success: true,
+//             data: master.copiers
+//         });
+//     } catch (error) {
+//         console.error('Get master copiers error:', error);
+//         res.status(500).json({
+//             success: false,
+//             message: 'Server error while fetching master copiers'
+//         });
+//     }
+// };
 
 // @desc    Get all masters for rating page (public)
 // @route   GET /api/copy/masters/public
 // @access  Private
-exports.getPublicMasters = async (req, res) => {
-    try {
-        const { page = 1, limit = 10, search } = req.query;
+// exports.getPublicMasters = async (req, res) => {
+//     try {
+//         const { page = 1, limit = 10, search } = req.query;
 
-        let query = { isActive: true };
+//         let query = { isActive: true };
 
-        // Add search functionality
-        if (search) {
-            query.$or = [
-                { nickname: { $regex: search, $options: 'i' } },
-                { strategyDescription: { $regex: search, $options: 'i' } }
-            ];
-        }
+//         // Add search functionality
+//         if (search) {
+//             query.$or = [
+//                 { nickname: { $regex: search, $options: 'i' } },
+//                 { strategyDescription: { $regex: search, $options: 'i' } }
+//             ];
+//         }
 
-        const masters = await Master.find(query)
-            .populate('userDetails', 'firstname lastname')
-            .populate('accountDetails', 'accountNumber balance')
-            .select('-copiers') // Don't include copiers details in public view
-            .sort({ totalProfit: -1, totalCopiers: -1 })
-            .limit(limit * 1)
-            .skip((page - 1) * limit);
+//         const masters = await Master.find(query)
+//             .populate('userDetails', 'firstname lastname')
+//             .populate('accountDetails', 'accountNumber balance')
+//             .select('-copiers') // Don't include copiers details in public view
+//             .sort({ totalProfit: -1, totalCopiers: -1 })
+//             .limit(limit * 1)
+//             .skip((page - 1) * limit);
 
-        const total = await Master.countDocuments(query);
+//         const total = await Master.countDocuments(query);
 
-        res.status(200).json({
-            success: true,
-            count: masters.length,
-            total,
-            page: parseInt(page),
-            pages: Math.ceil(total / limit),
-            data: masters
-        });
-    } catch (error) {
-        console.error('Get public masters error:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Server error while fetching public masters'
-        });
-    }
-};
+//         res.status(200).json({
+//             success: true,
+//             count: masters.length,
+//             total,
+//             page: parseInt(page),
+//             pages: Math.ceil(total / limit),
+//             data: masters
+//         });
+//     } catch (error) {
+//         console.error('Get public masters error:', error);
+//         res.status(500).json({
+//             success: false,
+//             message: 'Server error while fetching public masters'
+//         });
+//     }
+// };
 
-// @desc    Delete master
-// @route   DELETE /api/copy/masters/:id
-// @access  Private
-exports.deleteMaster = async (req, res) => {
-    try {
-        const master = await Master.findOne({
-            _id: req.params.id,
-            user: req.user.id
-        });
 
-        if (!master) {
-            return res.status(404).json({
-                success: false,
-                message: 'Master not found'
-            });
-        }
-
-        // Check if master has active copiers
-        if (master.copiers.length > 0) {
-            const activeCopiers = master.copiers.filter(copier => copier.status === 'active');
-            if (activeCopiers.length > 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Cannot delete master with active copiers'
-                });
-            }
-        }
-
-        // Soft delete
-        master.isActive = false;
-        await master.save();
-
-        res.status(200).json({
-            success: true,
-            message: 'Master deleted successfully'
-        });
-    } catch (error) {
-        console.error('Delete master error:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Server error while deleting master'
-        });
-    }
-};
 
 // @desc    Get master accounts
 // @route   GET /api/copy/masters-accounts
 // @access  Private
-exports.getMasterAccounts = async (req, res) => {
+// exports.getMasterAccounts = async (req, res) => {
+//     try {
+//         const userId = req.user._id;
+
+//         // First, find all Copy records where user is the logged-in user and copyType is 'Master'
+//         const masterCopyRecords = await Copy.find({
+//             user: userId,
+//             copyType: 'Master',
+//             status: "accepted"
+//         }).select('accounts');
+
+//         if (!masterCopyRecords || masterCopyRecords.length === 0) {
+//             return res.status(200).json({
+//                 success: true,
+//                 data: []
+//             });
+//         }
+
+//         // Extract all account IDs from the copy records
+//         const accountIds = [];
+//         masterCopyRecords.forEach(record => {
+//             accountIds.push(...record.accounts);
+//         });
+
+//         // Remove duplicates
+//         const uniqueAccountIds = [...new Set(accountIds.map(id => id.toString()))];
+
+//         // Fetch account details for these account IDs
+//         const accounts = await Account.find({
+//             _id: { $in: uniqueAccountIds },
+//             status: true // Only active accounts
+//         }).select('_id mt5Account balance accountType name leverage groupName equity');
+
+//         res.status(200).json({
+//             success: true,
+//             data: accounts
+//         });
+//     } catch (error) {
+//         console.error('Error fetching master accounts:', error);
+//         res.status(500).json({
+//             success: false,
+//             message: 'Error fetching master accounts',
+//             error: error.message
+//         });
+//     }
+// };
+
+// @desc    Get all accounts
+// @route   GET /api/copy-trade/masters/accounts
+// @access  Private
+exports.getAllAccounts = async (req, res) => {
     try {
-        const userId = req.user._id;
 
-        // First, find all Copy records where user is the logged-in user and copyType is 'Master'
-        const masterCopyRecords = await Copy.find({
-            user: userId,
-            copyType: 'Master',
-            status: "accepted"
-        }).select('accounts');
+        console.log('Fetching all accounts for user:', req.user);
+        let accounts;
 
-        if (!masterCopyRecords || masterCopyRecords.length === 0) {
-            return res.status(200).json({
-                success: true,
-                data: []
-            });
+        if (req.user.role === "admin") {
+            // Admin can see all accounts
+            accounts = await Account.find({})
+                .select("mt5Account name createdAt user")
+                .sort({ createdAt: -1 });
+        } else {
+            // Non-admins see only their own accounts
+            accounts = await Account.find({ user: req.user.id })
+                .select("mt5Account name createdAt")
+                .sort({ createdAt: -1 });
         }
-
-        // Extract all account IDs from the copy records
-        const accountIds = [];
-        masterCopyRecords.forEach(record => {
-            accountIds.push(...record.accounts);
-        });
-
-        // Remove duplicates
-        const uniqueAccountIds = [...new Set(accountIds.map(id => id.toString()))];
-
-        // Fetch account details for these account IDs
-        const accounts = await Account.find({
-            _id: { $in: uniqueAccountIds },
-            status: true // Only active accounts
-        }).select('_id mt5Account balance accountType name leverage groupName equity');
 
         res.status(200).json({
             success: true,
+            count: accounts.length,
             data: accounts
         });
     } catch (error) {
-        console.error('Error fetching master accounts:', error);
         res.status(500).json({
             success: false,
-            message: 'Error fetching master accounts',
+            message: "Server error",
             error: error.message
         });
     }
