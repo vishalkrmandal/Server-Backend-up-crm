@@ -25,6 +25,7 @@ exports.createCopyRequest = async (req, res) => {
             user: userId
         });
 
+        console.log('Existing Accounts:', accounts);
         if (accounts.length !== accountIds.length) {
             return res.status(404).json({
                 success: false,
@@ -35,9 +36,12 @@ exports.createCopyRequest = async (req, res) => {
         // Check if any of these accounts already exist in any copy request (regardless of status)
         const existingRequest = await Copy.findOne({
             accounts: { $in: accountIds }
-        });
+        }).sort({ createdAt: -1 }); // latest first
 
-        if (existingRequest) {
+
+        console.log('Existing Copy Request:', existingRequest);
+
+        if (existingRequest.status === 'pending' || existingRequest.status === 'accepted') {
             return res.status(400).json({
                 success: false,
                 message: 'One or more of these accounts are already associated with a copy request'
