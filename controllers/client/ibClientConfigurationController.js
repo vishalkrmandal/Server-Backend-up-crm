@@ -5,6 +5,8 @@ const IBWithdrawal = require('../../models/IBWithdrawal');
 const IBConfiguration = require('../../models/admin/IBAdminConfiguration');
 const User = require('../../models/User');
 const crypto = require('crypto');
+const Account = require('../../models/client/Account'); // Add this line with other imports
+
 
 // @desc    Create a new IB referral code (or activate existing pending one)
 // @route   POST /api/ibclients/ib-configurations/create
@@ -319,7 +321,7 @@ exports.getPartnersList = async (req, res) => {
 
         console.log('IB Configuration:', ibConfiguration);
         if (!ibConfiguration) {
-            return res.status(404).json({
+            return res.status(204).json({
                 success: false,
                 message: 'No IB configuration found. Please create your referral code first.'
             });
@@ -331,6 +333,7 @@ exports.getPartnersList = async (req, res) => {
         const partners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
 
         console.log('Total partners found:', partners.length);
+        console.log('Sample partners data:', partners);
 
         if (partners.length === 0) {
             return res.status(200).json({
@@ -362,6 +365,22 @@ exports.getPartnersList = async (req, res) => {
 
                 const totalEarned = earned.length > 0 ? earned[0].total : 0;
 
+
+                // Get account data for this partner
+                const accountData = await Account.aggregate([
+                    { $match: { user: partner.userId._id } },
+                    {
+                        $group: {
+                            _id: null,
+                            totalBalance: { $sum: "$balance" },
+                            totalEquity: { $sum: "$equity" }
+                        }
+                    }
+                ]);
+
+                const totalBalance = accountData.length > 0 ? accountData[0].totalBalance : 0;
+                const totalEquity = accountData.length > 0 ? accountData[0].totalEquity : 0;
+
                 return {
                     _id: partner._id,
                     userId: partner.userId,
@@ -369,6 +388,8 @@ exports.getPartnersList = async (req, res) => {
                     level: partner.level, // This is now the normalized level
                     totalVolume,
                     totalEarned,
+                    totalBalance,
+                    totalEquity,
                     createdAt: partner.createdAt
                 };
             } catch (error) {
@@ -380,6 +401,8 @@ exports.getPartnersList = async (req, res) => {
                     level: partner.level,
                     totalVolume: 0,
                     totalEarned: 0,
+                    totalBalance: 0,
+                    totalEquity: 0,
                     createdAt: partner.createdAt
                 };
             }
