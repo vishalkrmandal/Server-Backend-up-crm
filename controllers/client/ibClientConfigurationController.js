@@ -27,7 +27,7 @@ exports.createIBConfiguration = async (req, res) => {
 
                 while (!isUnique && attempts < maxAttempts) {
                     referralCode = crypto.randomBytes(3).toString('hex').toUpperCase();
-                    console.log('Generated referral code:', referralCode);
+                    // console.log('Generated referral code:', referralCode);
 
                     const existingCode = await IBClientConfiguration.findOne({ referralCode });
 
@@ -49,7 +49,7 @@ exports.createIBConfiguration = async (req, res) => {
                 existingConfig.status = 'active';
                 await existingConfig.save();
 
-                console.log('Updated existing IB configuration with referral code:', referralCode);
+                // console.log('Updated existing IB configuration with referral code:', referralCode);
 
                 // Trigger notifications for IB activation
                 if (req.notificationTriggers) {
@@ -316,10 +316,10 @@ exports.getAllDownlinePartners = async (ibConfigId, currentUserLevel = null) => 
 // @access  Private (Client)
 exports.getPartnersList = async (req, res) => {
     try {
-        console.log('Getting partners list for user:', req.user.id);
+        // console.log('Getting partners list for user:', req.user.id);
         const ibConfiguration = await IBClientConfiguration.findOne({ userId: req.user.id });
 
-        console.log('IB Configuration:', ibConfiguration);
+        // console.log('IB Configuration:', ibConfiguration);
         if (!ibConfiguration) {
             return res.status(204).json({
                 success: false,
@@ -327,13 +327,13 @@ exports.getPartnersList = async (req, res) => {
             });
         }
 
-        console.log('IB Configuration found:', ibConfiguration._id);
+        // console.log('IB Configuration found:', ibConfiguration._id);
 
         // Get all partners with levels normalized based on current user's level
         const partners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
 
-        console.log('Total partners found:', partners.length);
-        console.log('Sample partners data:', partners);
+        // console.log('Total partners found:', partners.length);
+        // console.log('Sample partners data:', partners);
 
         if (partners.length === 0) {
             return res.status(200).json({
@@ -572,7 +572,7 @@ exports.getIBTree = async (req, res) => {
         // Get all downline partners of the current user
         const userDownlinePartners = await this.getAllDownlinePartnersForTree(userIBConfig._id);
 
-        console.log('User downline partners:', userDownlinePartners.length);
+        // console.log('User downline partners:', userDownlinePartners.length);
 
         // Build tree structure for current user's downline with L1, L2, L3... format
         const buildDownlineTree = (partners, parentId, baseLevel) => {

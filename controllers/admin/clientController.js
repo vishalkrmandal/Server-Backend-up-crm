@@ -434,13 +434,13 @@ exports.getUserAccounts = async (req, res) => {
                 });
             });
 
-            console.log('Accounts grouped by manager:', accountsByManager);
+            // console.log('Accounts grouped by manager:', accountsByManager);
 
             // Fetch updated info for each manager group
             for (const [managerIndex, managerAccounts] of Object.entries(accountsByManager)) {
                 const mt5AccountNumbers = managerAccounts.map(acc => acc.mt5Account);
 
-                console.log(`Fetching info for Manager ${managerIndex}:`, mt5AccountNumbers);
+                // console.log(`Fetching info for Manager ${managerIndex}:`, mt5AccountNumbers);
 
                 const apiUrl = `${process.env.MT5_API_URL}/GetUserInfoByAccounts`;
                 const requestData = {
@@ -456,7 +456,7 @@ exports.getUserAccounts = async (req, res) => {
                     }
                 });
 
-                console.log(`API Response for Manager ${managerIndex}:`, response.data);
+                // console.log(`API Response for Manager ${managerIndex}:`, response.data);
 
                 // Update accounts in database if API call was successful
                 if (response.data && Array.isArray(response.data)) {
