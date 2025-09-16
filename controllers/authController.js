@@ -5,6 +5,8 @@ const IBClientConfiguration = require('../models/client/IBClientConfiguration');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../services/emailService');
 const jwt = require('jsonwebtoken');
 const config = require('../config/config');
+const UserSession = require('../models/UserSession');
+const { v4: uuidv4 } = require('uuid');
 
 // Generate JWT token
 const generateToken = (id) => {
@@ -267,8 +269,9 @@ exports.verifyEmail = async (req, res, next) => {
 exports.login = async (req, res, next) => {
     try {
         const { email, password, loginType } = req.body;
+        const ipAddress = req.ip || req.connection.remoteAddress;
+        const userAgent = req.get('User-Agent');
 
-        // Validate email & password
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -276,7 +279,6 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        // Check for user
         const user = await User.findOne({ email }).select('+password');
         if (!user) {
             return res.status(401).json({
@@ -285,7 +287,6 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        // Check if email is verified
         if (!user.isEmailVerified) {
             return res.status(401).json({
                 success: false,
@@ -293,7 +294,6 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        // Check if password matches
         const isMatch = await user.isPasswordCorrect(password);
         if (!isMatch) {
             return res.status(401).json({
@@ -302,42 +302,54 @@ exports.login = async (req, res, next) => {
             });
         }
 
-        // Role-based login validation
-        // NEW: Strict validation for ALL login types including client
+        // Role validation (existing logic)
         if (loginType) {
             if (user.role !== loginType) {
                 const suggestedPath = user.role === 'client' ? '/login' : `/login/${user.role}`;
                 return res.status(403).json({
                     success: false,
-                    message: `Access denied. This login interface is for ${loginType}s only. Your account role is ${user.role}.`,
+                    message: `Access denied. This login interface is for ${loginType}s only.`,
                     userRole: user.role,
                     expectedRole: loginType,
                     suggestedLoginPath: suggestedPath
                 });
             }
-        } else {
-            // If no loginType provided, default to client validation
-            if (user.role !== 'client') {
-                const suggestedPath = `/login/${user.role}`;
-                return res.status(403).json({
-                    success: false,
-                    message: `This is the client login interface. Your account role is ${user.role}. Please use the correct login interface.`,
-                    userRole: user.role,
-                    expectedRole: 'client',
-                    suggestedLoginPath: suggestedPath
-                });
-            }
+        } else if (user.role !== 'client') {
+            const suggestedPath = `/login/${user.role}`;
+            return res.status(403).json({
+                success: false,
+                message: `This is the client login interface. Your account role is ${user.role}.`,
+                userRole: user.role,
+                expectedRole: 'client',
+                suggestedLoginPath: suggestedPath
+            });
         }
 
-        // Create token
-        const token = generateToken(user._id);
+        // Generate tokens and session
+        const jwtToken = generateToken(user._id);
+        const sessionId = uuidv4();
+        const sessionToken = crypto.randomBytes(32).toString('hex');
+        const refreshToken = crypto.randomBytes(32).toString('hex');
 
-        // Log successful login attempt (optional, for security monitoring)
-        console.log(`Successful login - User: ${user.email}, Role: ${user.role}, LoginType: ${loginType || 'client'}, IP: ${req.ip}`);
+        // Create session record
+        const session = await UserSession.create({
+            userId: user._id,
+            sessionId,
+            sessionToken: crypto.createHash('sha256').update(sessionToken).digest('hex'),
+            role: user.role,
+            ipAddress,
+            userAgent,
+            expiresAt: new Date(Date.now() + 30 * 60 * 1000) // 30 minutes
+        });
+
+        console.log(`Successful login - User: ${user.email}, Role: ${user.role}, Session: ${sessionId}`);
 
         res.status(200).json({
             success: true,
-            token,
+            token: jwtToken,
+            sessionId,
+            sessionToken,
+            refreshToken,
             user: {
                 id: user._id,
                 firstname: user.firstname,
@@ -456,10 +468,11 @@ exports.resetPassword = async (req, res, next) => {
 exports.impersonateClient = async (req, res, next) => {
     try {
         const { clientId } = req.params;
+        const adminId = req.user.id;
+        const ipAddress = req.ip || req.connection.remoteAddress;
+        const userAgent = req.get('User-Agent');
 
-        // Find the client user to impersonate
         const clientUser = await User.findById(clientId);
-
         if (!clientUser) {
             return res.status(404).json({
                 success: false,
@@ -467,7 +480,6 @@ exports.impersonateClient = async (req, res, next) => {
             });
         }
 
-        // Ensure the user being impersonated is a client or agent
         if (clientUser.role !== 'client' && clientUser.role !== 'agent') {
             return res.status(400).json({
                 success: false,
@@ -475,17 +487,29 @@ exports.impersonateClient = async (req, res, next) => {
             });
         }
 
-        // Generate token for the client
+        // Generate session for impersonation
         const clientToken = generateToken(clientUser._id);
+        const sessionId = uuidv4();
+        const sessionToken = crypto.randomBytes(32).toString('hex');
 
-        // Create an impersonation record (optional, for auditing)
-        const adminId = req.user.id;
-        // You might want to add a model/collection to log this activity
-        // await ImpersonationLog.create({ adminId, clientId, timestamp: Date.now() });
+        // Create impersonation session
+        await UserSession.create({
+            userId: clientUser._id,
+            sessionId,
+            sessionToken: crypto.createHash('sha256').update(sessionToken).digest('hex'),
+            role: clientUser.role,
+            ipAddress,
+            userAgent,
+            expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+            isImpersonated: true,
+            impersonatedBy: adminId
+        });
 
         res.status(200).json({
             success: true,
             clientToken,
+            sessionId,
+            sessionToken,
             user: {
                 id: clientUser._id,
                 firstname: clientUser.firstname,
@@ -493,6 +517,10 @@ exports.impersonateClient = async (req, res, next) => {
                 email: clientUser.email,
                 role: clientUser.role,
                 isEmailVerified: clientUser.isEmailVerified
+            },
+            impersonationInfo: {
+                isImpersonated: true,
+                adminId: adminId
             }
         });
     } catch (error) {

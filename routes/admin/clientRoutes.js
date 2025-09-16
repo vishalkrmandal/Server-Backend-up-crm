@@ -12,15 +12,16 @@ const {
     activateClient,
     exportToExcel,
     exportToPdf,
-    getUserAccounts,
-    getAccountDetails
+    getUserAccounts
 } = require('../../controllers/admin/clientController');
 
 // Protected routes
 router.use(protect);
+console.log('Client Routes Loaded');
 
 // Admin/Superadmin only routes
 router.use(authorize('client', 'admin', 'superadmin'));
+console.log('Authorized Roles: client, admin, superadmin');
 
 // Get all clients
 router.get('/', getAllClients);

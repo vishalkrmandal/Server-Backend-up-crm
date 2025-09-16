@@ -11,6 +11,7 @@ const config = require('./config/config');
 const setupWebSocket = require('./utils/socketServer');
 const cron = require('node-cron');
 
+
 // Import the trade sync service
 const tradeSyncService = require('./services/tradeSyncService');
 
@@ -46,12 +47,17 @@ const copyTradeRoutes = require('./routes/copyTradeRoutes');
 const copyRatingRoutes = require('./routes/copyRatingRoutes');
 const copyCopierRoutes = require('./routes/copyCopierRoutes');
 
+
+const sessionRoutes = require('./routes/sessionRoutes');
+const sessionService = require('./services/sessionService');
+
 // Import the new commission routes
 const commissionRoutes = require('./routes/client/commissionRoutes');
 
 // Import notification routes
 const { addNotificationTriggers } = require('./middlewares/notificationMiddleware');
 const notificationRoutes = require('./routes/notificationRoutes');
+
 
 // Connect to MongoDB
 connectDB();
@@ -139,6 +145,8 @@ app.use(addNotificationTriggers);
 //   });
 // })
 
+app.use('/api/sessions', sessionRoutes);
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/leverages', leverageRoutes);
@@ -192,6 +200,16 @@ cron.schedule('0 2 * * * * *', async () => {
     console.log(`Notification cleanup completed. Removed ${cleanedCount} old notifications.`);
   } catch (error) {
     console.error('Scheduled notification cleanup failed:', error);
+  }
+});
+
+// Add this cron job to clean up expired sessions every 15 minutes
+cron.schedule('*/15 * * * *', async () => {
+  try {
+    const cleanedCount = await sessionService.cleanupExpiredSessions();
+    console.log(`Session cleanup: Removed ${cleanedCount} expired sessions`);
+  } catch (error) {
+    console.error('Session cleanup failed:', error);
   }
 });
 

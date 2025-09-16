@@ -14,7 +14,9 @@ exports.getAllTransactions = async (req, res) => {
         // Set up API configuration
         const apiConfig = {
             headers: {
-                Authorization: authToken
+                Authorization: authToken,
+                'X-Session-ID': req.headers['x-session-id'] || '',
+                'X-Session-Token': req.headers['x-session-token'] || ''
             }
         };
 

@@ -16,6 +16,7 @@ require('dotenv').config();
 // @access  Private (admin, superadmin)
 exports.getAllClients = async (req, res) => {
     try {
+        console.log('Fetching all clients');
         // Get clients with their profiles
         const users = await User.find({ role: { $in: ['client'] } }).select('-passwordResetToken -passwordResetExpires -emailVerificationToken -emailVerificationExpires');
 
