@@ -1,3 +1,5 @@
+// Backend\utils\fileUtils.js
+
 const fs = require('fs');
 const path = require('path');
 const Attachment = require('../models/Attachment');
@@ -10,17 +12,17 @@ const Attachment = require('../models/Attachment');
  */
 exports.createAttachment = async (file, userId) => {
     // Ensure the uploads directory exists
-    const uploadDir = path.join(__dirname, '..', 'uploads', 'tickets');
-    if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-    }
+    // const uploadDir = path.join(__dirname, '..', 'uploads', 'tickets');
+    // if (!fs.existsSync(uploadDir)) {
+    //     fs.mkdirSync(uploadDir, { recursive: true });
+    // }
 
     // Create attachment record
     const attachment = new Attachment({
         fileName: file.originalname,
         fileSize: file.size,
         fileType: file.mimetype,
-        filePath: file.path,
+        filePath: file.path.replace(/\\/g, '/'),  // Convert backslashes to forward slashes
         uploadedBy: userId
     });
 

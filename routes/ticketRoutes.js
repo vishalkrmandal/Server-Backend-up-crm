@@ -15,10 +15,17 @@ const {
 const multer = require('multer');
 const path = require('path');
 
+const fs = require('fs');
+
 // Configure multer for file uploads
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        cb(null, 'uploads/tickets/');
+        const uploadDir = path.join(__dirname, '..', 'uploads', 'tickets');
+        // Create directory if it doesn't exist
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        cb(null, 'uploads/tickets/');  // CHANGED: Use relative path
     },
     filename: function (req, file, cb) {
         cb(null, `${Date.now()}-${file.originalname}`);
