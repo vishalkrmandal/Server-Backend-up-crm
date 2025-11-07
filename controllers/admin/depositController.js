@@ -1,6 +1,7 @@
 // backend/controllers/admin/depositController.js
 const Deposit = require('../../models/Deposit');
 const Account = require('../../models/client/Account');
+const PaymentMethod = require('../../models/PaymentMethod');
 const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
@@ -379,6 +380,13 @@ exports.approveDeposit = async (req, res) => {
             // Save the changes
             await deposit.save();
 
+            // Populate required fields for notifications
+            await deposit.populate([
+                { path: 'user', select: 'firstname lastname email' },
+                { path: 'paymentMethod', select: 'type accountHolderName accountNumber bankName walletName walletAddress' },
+                { path: 'account', select: 'mt5Account accountType name platform' }
+            ]);
+
             // Trigger notifications
             if (req.notificationTriggers) {
                 await req.notificationTriggers.handleDepositStatusChange(
@@ -447,6 +455,13 @@ exports.rejectDeposit = async (req, res) => {
 
         // Save the changes
         await deposit.save();
+
+        // Populate required fields for notifications
+        await deposit.populate([
+            { path: 'user', select: 'firstname lastname email' },
+            { path: 'paymentMethod', select: 'type accountHolderName accountNumber bankName walletName walletAddress' },
+            { path: 'account', select: 'mt5Account accountType name platform' }
+        ]);
 
         // Trigger notifications
         if (req.notificationTriggers) {

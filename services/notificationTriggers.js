@@ -45,7 +45,10 @@ class NotificationTriggers {
                         mt5Account,
                         accountType,
                         leverage,
-                        clientId: user
+                        platform,
+                        investorPassword: investor_pwd,
+                        masterPassword: master_pwd,
+                        // clientId: user
                     },
                     relatedModel: 'Account',
                     relatedId: accountData._id
@@ -59,7 +62,7 @@ class NotificationTriggers {
     // 2. Deposit Status Notifications
     async handleDepositStatusChange(depositData, previousStatus) {
         try {
-            const { user, amount, status, paymentMethod, remarks } = depositData;
+            const { user, amount, status, paymentMethod, account, remarks } = depositData;
 
             // Notify the client about deposit status change
             const statusMessages = {
@@ -83,9 +86,11 @@ class NotificationTriggers {
                 data: {
                     amount,
                     status,
-                    paymentMethod: paymentMethod.name || paymentMethod,
+                    paymentMethod: paymentMethod.type,
                     remarks,
-                    previousStatus
+                    previousStatus,
+                    mt5Account: account.mt5Account,
+                    transactionId: depositData.transactionId,
                 },
                 relatedModel: 'Deposit',
                 relatedId: depositData._id
@@ -105,8 +110,18 @@ class NotificationTriggers {
                         data: {
                             amount,
                             status,
-                            paymentMethod: paymentMethod.name || paymentMethod,
-                            clientId: user
+                            paymentMethod: paymentMethod.type,
+                            paymentMethodDetails: paymentMethod.accountHolderName || paymentMethod.walletName || 'N/A',
+                            clientId: user._id || user,
+                            clientName: user.firstname && user.lastname ? `${user.firstname} ${user.lastname}` : 'N/A',
+                            clientEmail: user.email || 'N/A',
+                            mt5Account: account.mt5Account,
+                            accountType: account.accountType,
+                            transactionId: depositData.transactionId,
+                            bonus: depositData.bonus,
+                            planType: depositData.planType,
+                            paymentType: depositData.paymentType,
+                            requestedDate: depositData.requestedDate
                         },
                         relatedModel: 'Deposit',
                         relatedId: depositData._id

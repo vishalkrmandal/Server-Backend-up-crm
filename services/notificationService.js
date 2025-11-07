@@ -278,9 +278,12 @@ class NotificationService {
                     <p>${message}</p>
                     <div class="details">
                         <h3>💰 Deposit Information</h3>
+                        <p><strong>MT5 Account:</strong> ${data.mt5Account || 'N/A'}</p>
                         <p><strong>Amount:</strong> $${data.amount || 'N/A'}</p>
                         <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: bold;">${data.status || 'N/A'}</span></p>
                         <p><strong>Payment Method:</strong> ${data.paymentMethod || 'N/A'}</p>
+                        <p><strong>Transaction ID:</strong> ${data.transactionId || 'N/A'}</p>
+                        ${data.remarks ? `<p><strong>Remarks:</strong> ${data.remarks}</p>` : ''}
                     </div>
                 `);
 

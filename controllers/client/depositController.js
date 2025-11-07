@@ -116,7 +116,8 @@ exports.createDeposit = async (req, res, next) => {
         // Populate required fields for notifications
         await deposit.populate([
             { path: 'user', select: 'firstname lastname email' },
-            { path: 'paymentMethod', select: 'name' }
+            { path: 'paymentMethod', select: 'type accountHolderName accountNumber bankName walletName walletAddress' },
+            { path: 'account', select: 'mt5Account accountType name platform' }
         ]);
 
         // Trigger notifications

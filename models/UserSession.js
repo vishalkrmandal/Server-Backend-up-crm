@@ -47,7 +47,7 @@ const UserSessionSchema = new mongoose.Schema({
     timestamps: true
 });
 
-UserSessionSchema.index({ sessionId: 1 });
+// UserSessionSchema.index({ sessionId: 1 });
 UserSessionSchema.index({ userId: 1, role: 1 });
 UserSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 

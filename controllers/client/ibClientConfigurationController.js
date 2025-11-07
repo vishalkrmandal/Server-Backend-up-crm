@@ -221,7 +221,7 @@ exports.getIBDashboardSummary = async (req, res) => {
         const ibConfiguration = await IBClientConfiguration.findOne({ userId: req.user.id });
 
         if (!ibConfiguration) {
-            return res.status(404).json({
+            return res.status(204).json({
                 success: false,
                 message: 'No IB configuration found. Please create your referral code first.'
             });
