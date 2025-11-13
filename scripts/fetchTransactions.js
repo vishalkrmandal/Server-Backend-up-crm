@@ -8,7 +8,7 @@ const connectDB = require('../config/db');
 const Account = require('../models/client/Account');
 const User = require('../models/User');
 const Deposit = require('../models/Deposit');
-const Withdrawal = require('../models/withdrawal');
+const Withdrawal = require('../models/Withdrawal');
 
 const BASE_URL = process.env.MT5_API_URL;                           // e.g. https://api.infoapi.biz/api/mt5
 const MANAGER_INDEX = process.env.Manager_Index || 4;
