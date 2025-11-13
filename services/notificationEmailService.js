@@ -1,6 +1,7 @@
 // Backend/services/emailService.js - Fixed
 const nodemailer = require('nodemailer');
 const config = require('../config/config');
+require('dotenv').config();
 
 class EmailService {
     constructor() {
@@ -30,13 +31,17 @@ class EmailService {
                 return { success: false, message: 'SMTP not configured' };
             }
 
+            console.log('smtp user and pass:', process.env.SMTP_USER, process.env.SMTP_PASS);
+
             const mailOptions = {
-                from: `"Test CRM" <${process.env.SMTP_USER}>`,
+                from: `"${config.SITE_NAME}" <${process.env.EMAIL_FROM}>`,
                 to,
                 subject,
                 html,
                 attachments
             };
+
+            console.log('mail options:', mailOptions);
 
             const result = await this.transporter.sendMail(mailOptions);
             console.log('Email sent successfully:', result.messageId);
@@ -53,6 +58,8 @@ class EmailService {
                 console.warn('SMTP credentials not configured. Email service unavailable.');
                 return false;
             }
+
+            console.log('SMTP connection successful');
 
             await this.transporter.verify();
             console.log('Email service is ready');
