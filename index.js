@@ -46,6 +46,7 @@ const copyRoutes = require('./routes/copyRoutes');
 const copyTradeRoutes = require('./routes/copyTradeRoutes');
 const copyRatingRoutes = require('./routes/copyRatingRoutes');
 const copyCopierRoutes = require('./routes/copyCopierRoutes');
+const otpRoutes = require('./routes/client/otpRoutes');
 
 
 const sessionRoutes = require('./routes/sessionRoutes');
@@ -192,6 +193,7 @@ app.use('/api/ibclients/ib-configurations', ibClientConfigurationRoutes);
 app.use('/api/trading', tradingRoutes);
 app.use('/api/client/dashboard', clientDashboardRoutes);
 app.use('/api/daily-performance', dailyPerformanceRoutes);
+app.use('/api/otp', otpRoutes);
 
 
 // Copy Routes - NEW
