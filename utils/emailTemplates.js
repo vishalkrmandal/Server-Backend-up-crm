@@ -40,7 +40,6 @@ const verificationEmailTemplate = (name, url) => {
           <p>Thank you for signing up! To complete your registration, please verify your email address by clicking the button below:</p>
           <a href="${url}" class="button">Verify Email</a>
           <p>If the button doesn't work, you can also copy and paste the following link into your browser:</p>
-          <p>${url}</p>
           <p>This link will expire in 24 hours.</p>
           <p>If you didn't create an account, you can safely ignore this email.</p>
           <div class="footer">
