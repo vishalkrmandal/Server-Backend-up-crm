@@ -384,6 +384,45 @@ class TradeSyncService {
         return hierarchy;
     }
 
+    async getLevel1DownlineBalance(ibConfigId) {
+        try {
+            // Find all direct children (level 1 downlines) of this IB
+            const level1Downlines = await IBClientConfiguration.find({
+                parent: ibConfigId,
+                status: 'active'
+            }).select('userId').lean();
+
+            if (level1Downlines.length === 0) {
+                console.log(`ℹ️ No level 1 downlines found for IB config: ${ibConfigId}`);
+                return 0;
+            }
+
+            console.log(`📊 Found ${level1Downlines.length} level 1 downlines`);
+
+            // Get all userIds
+            const userIds = level1Downlines.map(config => config.userId);
+
+            // Get all accounts for these users
+            const accounts = await Account.find({
+                user: { $in: userIds },
+                status: true
+            }).select('balance user').lean();
+
+            console.log(`📊 Found ${accounts.length} active accounts for level 1 downlines`);
+
+            // Sum all balances
+            const totalBalance = accounts.reduce((sum, account) => sum + (account.balance || 0), 0);
+
+            console.log(`💰 Total level 1 downline balance calculated: ${totalBalance}`);
+
+            return totalBalance;
+
+        } catch (error) {
+            console.error(`❌ Error calculating level 1 downline balance:`, error);
+            return 0;
+        }
+    }
+
     async createCommissionRecord(trade, account, ibConfig, level, batchId) {
         try {
             const existingCommission = await IBCommission.findOne({
@@ -422,11 +461,20 @@ class TradeSyncService {
                 return null;
             }
 
-            console.log(`✅ Found admin config: Level ${adminConfig.level}, Bonus: $${adminConfig.bonusPerLot}/lot`);
+            console.log(`✅ Found admin config: Level ${adminConfig.level}, Bonus: $${adminConfig.bonusPerLot}/lot, Threshold: $${adminConfig.thresholdBalance}`);
 
-            const commissionAmount = adminConfig.bonusPerLot * trade.volume;
+            // Check threshold balance condition for level 1 downlines
+            const totalLevel1Balance = await this.getLevel1DownlineBalance(ibConfig._id);
+            console.log(`💰 Total Level 1 downline balance: ${totalLevel1Balance}, Threshold: ${adminConfig.thresholdBalance}`);
 
-            console.log(`💵 Calculating commission: $${adminConfig.bonusPerLot} × ${trade.volume} lots = $${commissionAmount}`);
+            let commissionAmount;
+            if (totalLevel1Balance < adminConfig.thresholdBalance) {
+                console.log(`⚠️ Level 1 downline balance (${totalLevel1Balance}) is less than threshold (${adminConfig.thresholdBalance}). Setting commission to 0.`);
+                commissionAmount = 0;
+            } else {
+                commissionAmount = adminConfig.bonusPerLot * trade.volume;
+                console.log(`💵 Calculating commission: $${adminConfig.bonusPerLot} × ${trade.volume} lots = $${commissionAmount}`);
+            }
 
             const commissionData = {
                 tradeId: trade._id,

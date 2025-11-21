@@ -29,6 +29,20 @@ exports.getTradeCommissions = async (req, res) => {
             .sort({ createdAt: -1 })
             .lean();
 
+        // Calculate today's date range (start and end of today)
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const endOfToday = new Date();
+        endOfToday.setHours(23, 59, 59, 999);
+
+        // Filter today's commissions
+        const todaysCommissions = commissions.filter(commission => {
+            const commissionDate = new Date(commission.createdAt);
+            return commissionDate >= startOfToday && commissionDate <= endOfToday;
+        });
+
+
         // Transform data for frontend
         const trades = commissions.map(commission => ({
             acNo: commission.clientMT5Account,
@@ -48,7 +62,8 @@ exports.getTradeCommissions = async (req, res) => {
         const totals = {
             totalProfit: commissions.reduce((sum, c) => sum + c.profit, 0),
             totalVolume: commissions.reduce((sum, c) => sum + c.volume, 0),
-            totalRebate: commissions.reduce((sum, c) => sum + c.commissionAmount, 0) // This is the commission total
+            totalRebate: commissions.reduce((sum, c) => sum + c.commissionAmount, 0), // This is the commission total
+            todayCommission: todaysCommissions.reduce((sum, c) => sum + c.commissionAmount, 0) // Today's commission
         };
 
         res.status(200).json({

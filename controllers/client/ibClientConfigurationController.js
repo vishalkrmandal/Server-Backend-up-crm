@@ -4,6 +4,8 @@ const IBCommission = require('../../models/IBCommission');
 const IBWithdrawal = require('../../models/IBWithdrawal');
 const IBConfiguration = require('../../models/admin/IBAdminConfiguration');
 const User = require('../../models/User');
+const Deposit = require('../../models/Deposit');
+const Withdrawal = require('../../models/Withdrawal');
 const crypto = require('crypto');
 const Account = require('../../models/client/Account'); // Add this line with other imports
 
@@ -274,6 +276,290 @@ exports.getIBDashboardSummary = async (req, res) => {
         });
     }
 };
+
+// @desc    Get IB dashboard summary by tier/level
+// @route   GET /api/ibclients/ib-configurations/dashboard/tier/:tier
+// @access  Private (Client)
+exports.getIBDashboardByTier = async (req, res) => {
+    try {
+        const { tier } = req.params;
+        const tierLevel = parseInt(tier);
+
+        const ibConfiguration = await IBClientConfiguration.findOne({ userId: req.user.id });
+
+        if (!ibConfiguration) {
+            return res.status(404).json({
+                success: false,
+                message: 'No IB configuration found. Please create your referral code first.'
+            });
+        }
+
+        // Get all partners at the specified tier level
+        const allPartners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
+        const tierPartners = allPartners.filter(partner => partner.level === tierLevel);
+
+        if (tierPartners.length === 0) {
+            return res.status(200).json({
+                success: true,
+                summary: {
+                    totalMT5Balance: 0,
+                    totalDeposit: 0,
+                    totalWithdraw: 0,
+                    totalVolumeTraded: 0,
+                    totalRebates: 0,
+                    totalClients: 0,
+                    tierSum: 0,
+                    thresholds: [], // Changed from single levelThreshold
+                    eligibilityByAccountType: {} // New field
+                },
+                clients: []
+            });
+        }
+
+        // Get partner IDs for aggregation
+        const partnerUserIds = tierPartners.map(p => p.userId._id);
+
+        // Get total MT5 balance and equity
+        const accountStats = await Account.aggregate([
+            { $match: { user: { $in: partnerUserIds } } },
+            {
+                $group: {
+                    _id: null,
+                    totalBalance: { $sum: "$balance" },
+                    totalEquity: { $sum: "$equity" }
+                }
+            }
+        ]);
+
+        const totalMT5Balance = accountStats.length > 0 ? accountStats[0].totalBalance : 0;
+
+        // ✅ NEW: Get total deposits
+        const depositStats = await Deposit.aggregate([
+            {
+                $match: {
+                    user: { $in: partnerUserIds },
+                    status: 'Approved'
+                }
+            },
+            { $group: { _id: null, total: { $sum: "$amount" } } }
+        ]);
+        const totalDeposits = depositStats.length > 0 ? depositStats[0].total : 0;
+
+        // ✅ NEW: Get total withdrawals
+        const withdrawalStats = await Withdrawal.aggregate([
+            {
+                $match: {
+                    user: { $in: partnerUserIds },
+                    status: 'Approved'
+                }
+            },
+            { $group: { _id: null, total: { $sum: "$amount" } } }
+        ]);
+        const totalWithdrawals = withdrawalStats.length > 0 ? withdrawalStats[0].total : 0;
+
+        // Get total volume traded from commissions
+        const volumeStats = await IBCommission.aggregate([
+            { $match: { clientId: { $in: partnerUserIds } } },
+            { $group: { _id: null, total: { $sum: "$volume" } } }
+        ]);
+
+        const totalVolumeTraded = volumeStats.length > 0 ? volumeStats[0].total : 0;
+
+        // Get total rebates earned from this tier
+        const rebateStats = await IBCommission.aggregate([
+            {
+                $match: {
+                    ibConfigurationId: ibConfiguration._id,
+                    clientId: { $in: partnerUserIds }
+                }
+            },
+            { $group: { _id: null, total: { $sum: "$commissionAmount" } } }
+        ]);
+
+        const totalRebates = rebateStats.length > 0 ? rebateStats[0].total : 0;
+
+        // ✅ NEW: Get tier configurations for all groups
+        const tierConfigs = await IBConfiguration.find({ level: tierLevel + 1 })
+            .populate('groupId');
+
+        // ✅ NEW: Group thresholds by value
+        const thresholdMap = {};
+        tierConfigs.forEach(config => {
+            const threshold = config.thresholdBalance;
+            const groupName = config.groupId ? config.groupId.name : 'Unknown';
+
+            if (!thresholdMap[threshold]) {
+                thresholdMap[threshold] = [];
+            }
+            thresholdMap[threshold].push(groupName);
+        });
+
+        // Convert to array format
+        const thresholds = Object.entries(thresholdMap).map(([threshold, groups]) => ({
+            threshold: parseFloat(threshold),
+            accountTypes: groups,
+            isEligible: totalMT5Balance >= parseFloat(threshold)
+        }));
+
+        // Calculate tier sum as the total MT5 balance for this tier level
+        const tierSum = totalMT5Balance;
+
+        // ✅ NEW: Calculate eligibility by account type
+        const eligibilityByAccountType = {};
+        tierConfigs.forEach(config => {
+            const groupName = config.groupId ? config.groupId.name : 'Unknown';
+            eligibilityByAccountType[groupName] = {
+                threshold: config.thresholdBalance,
+                isEligible: totalMT5Balance >= config.thresholdBalance
+            };
+        });
+
+        // ✅ NEW: Get detailed client list with ALL MT5 accounts
+        const clientDetails = await Promise.all(tierPartners.map(async (partner) => {
+            // Get ALL accounts for this partner
+            const allAccounts = await Account.find({ user: partner.userId._id });
+
+            // Calculate totals across all accounts
+            const totalBalance = allAccounts.reduce((sum, acc) => sum + acc.balance, 0);
+            const totalEquity = allAccounts.reduce((sum, acc) => sum + acc.equity, 0);
+
+            // Get volume data
+            const volumeData = await IBCommission.aggregate([
+                { $match: { clientId: partner.userId._id } },
+                { $group: { _id: null, volume: { $sum: "$volume" } } }
+            ]);
+
+            // Get rebate data
+            const rebateData = await IBCommission.aggregate([
+                {
+                    $match: {
+                        ibConfigurationId: ibConfiguration._id,
+                        clientId: partner.userId._id
+                    }
+                },
+                { $group: { _id: null, rebate: { $sum: "$commissionAmount" } } }
+            ]);
+
+            // Get deposits for this user
+            const userDeposits = await Deposit.aggregate([
+                {
+                    $match: {
+                        user: partner.userId._id,
+                        status: 'Approved'
+                    }
+                },
+                { $group: { _id: null, total: { $sum: "$amount" } } }
+            ]);
+
+            // Get withdrawals for this user
+            const userWithdrawals = await Withdrawal.aggregate([
+                {
+                    $match: {
+                        user: partner.userId._id,
+                        status: 'Approved'
+                    }
+                },
+                { $group: { _id: null, total: { $sum: "$amount" } } }
+            ]);
+
+            // ✅ NEW: Format accounts with detailed info
+            const accounts = allAccounts.map(acc => ({
+                mt5Account: acc.mt5Account,
+                accountType: acc.accountType,
+                balance: acc.balance,
+                equity: acc.equity,
+                status: acc.status ? 'Active' : 'Inactive'
+            }));
+
+            return {
+                name: `${partner.userId.firstname} ${partner.userId.lastname}`,
+                email: partner.userId.email,
+                totalBalance,
+                totalEquity,
+                deposit: userDeposits.length > 0 ? userDeposits[0].total : 0,
+                withdraw: userWithdrawals.length > 0 ? userWithdrawals[0].total : 0,
+                volumeTraded: volumeData.length > 0 ? volumeData[0].volume : 0,
+                rebate: rebateData.length > 0 ? rebateData[0].rebate : 0,
+                regDate: partner.createdAt,
+                accounts: accounts, // ✅ NEW: Array of all MT5 accounts
+                accountCount: accounts.length // ✅ NEW: Total number of accounts
+            };
+        }));
+
+        res.status(200).json({
+            success: true,
+            summary: {
+                totalMT5Balance,
+                totalDeposit: totalDeposits,
+                totalWithdraw: totalWithdrawals,
+                totalVolumeTraded,
+                totalRebates,
+                totalClients: tierPartners.length,
+                tierSum,
+                thresholds, // ✅ NEW: Array of thresholds with account types
+                eligibilityByAccountType // ✅ NEW: Eligibility per account type
+            },
+            clients: clientDetails
+        });
+    } catch (error) {
+        console.error('Get IB Dashboard By Tier error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching tier dashboard.'
+        });
+    }
+};
+
+// @desc    Get available tier levels
+// @route   GET /api/ibclients/ib-configurations/available-tiers
+// @access  Private (Client)
+exports.getAvailableTiers = async (req, res) => {
+    try {
+        const ibConfiguration = await IBClientConfiguration.findOne({ userId: req.user.id });
+
+        if (!ibConfiguration) {
+            return res.status(404).json({
+                success: false,
+                message: 'No IB configuration found.'
+            });
+        }
+
+        // Get all partners to determine which tiers have data
+        const allPartners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
+
+        // Get unique levels from partners
+        const availableLevels = [...new Set(allPartners.map(p => p.level))].sort((a, b) => a - b);
+
+        // Get max level from admin configuration
+        const maxConfig = await IBConfiguration.findOne().sort({ level: -1 });
+        const maxTier = maxConfig ? maxConfig.level - 1 : 7;
+
+        // Create tier array from 1 to maxTier
+        const allTiers = Array.from({ length: maxTier }, (_, i) => i + 1);
+
+        // Get tier configurations
+        const tierConfigs = await IBConfiguration.find().populate('groupId').sort({ level: 1 });
+
+        const tiersWithData = allTiers.map(tier => ({
+            tier,
+            hasData: availableLevels.includes(tier),
+            config: tierConfigs.find(c => c.level === tier + 1) || null
+        }));
+
+        res.status(200).json({
+            success: true,
+            tiers: tiersWithData,
+            availableLevels
+        });
+    } catch (error) {
+        console.error('Get Available Tiers error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching available tiers.'
+        });
+    }
+};
+
 
 // Helper function to get all downline partners recursively with level normalization
 exports.getAllDownlinePartners = async (ibConfigId, currentUserLevel = null) => {

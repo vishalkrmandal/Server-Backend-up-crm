@@ -69,7 +69,7 @@ exports.getAllGroupsWithConfigurations = async (req, res) => {
 // Create new IB configuration
 exports.createIBConfiguration = async (req, res) => {
     try {
-        const { groupId, level, bonusPerLot, defaultTimeInSeconds } = req.body;
+        const { groupId, level, bonusPerLot, defaultTimeInSeconds, thresholdBalance } = req.body;
 
         // Validate group exists
         const groupExists = await Group.findById(groupId);
@@ -101,6 +101,7 @@ exports.createIBConfiguration = async (req, res) => {
             groupId,
             level,
             bonusPerLot,
+            thresholdBalance: thresholdBalance || 0,
             defaultTimeInSeconds: defaultTimeInSeconds || 0
         });
 
@@ -121,12 +122,12 @@ exports.createIBConfiguration = async (req, res) => {
 exports.updateIBConfiguration = async (req, res) => {
     try {
         const { id } = req.params;
-        const { bonusPerLot, defaultTimeInSeconds } = req.body;
+        const { bonusPerLot, defaultTimeInSeconds, thresholdBalance } = req.body;
 
         // Make sure only bonus amount can be updated, not group or level
         const updatedConfig = await IBConfiguration.findByIdAndUpdate(
             id,
-            { bonusPerLot, ...(defaultTimeInSeconds !== undefined && { defaultTimeInSeconds }) },
+            { bonusPerLot, ...(defaultTimeInSeconds !== undefined && { defaultTimeInSeconds }), ...(thresholdBalance !== undefined && { thresholdBalance }) },
             { new: true, runValidators: true }
         );
 
