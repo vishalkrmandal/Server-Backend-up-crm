@@ -50,6 +50,11 @@ const otpRoutes = require('./routes/client/otpRoutes');
 const clientBotxRoutes = require('./routes/client/clientBotxRoutes');
 const adminBotxRoutes = require('./routes/admin/adminBotxRoutes');
 
+const adminLinkRoutes = require('./routes/admin/linkRoutes');
+const adminBannerRoutes = require('./routes/admin/bannerRoutes');
+const clientPlatformRoutes = require('./routes/client/platformRoutes');
+const clientBannerRoutes = require('./routes/client/bannerRoutes');
+
 
 const sessionRoutes = require('./routes/sessionRoutes');
 const sessionService = require('./services/sessionService');
@@ -128,6 +133,15 @@ if (config.NODE_ENV === 'production') {
 // Serve static files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Create uploads directories if they don't exist
+const fs = require('fs');
+const uploadDirs = ['uploads/banners'];
+uploadDirs.forEach(dir => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+});
+
 // Health check route
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -182,6 +196,9 @@ app.use('/api/ib-configurations', ibConfigurationRoutes);
 app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/admin/ib-withdrawals', adminIBWithdrawalRoutes);
 app.use('/api/admin/botx', adminBotxRoutes);
+app.use('/api/admin/platform-links', adminLinkRoutes);
+app.use('/api/admin/banners', adminBannerRoutes);
+
 
 // Client Routes
 app.use('/api/accounts', accountRoutes);
@@ -197,6 +214,8 @@ app.use('/api/client/dashboard', clientDashboardRoutes);
 app.use('/api/daily-performance', dailyPerformanceRoutes);
 app.use('/api/otp', otpRoutes);
 app.use('/api/botx', clientBotxRoutes);
+app.use('/api/client/platform', clientPlatformRoutes);
+app.use('/api/client/banners', clientBannerRoutes);
 
 
 // Copy Routes - NEW
