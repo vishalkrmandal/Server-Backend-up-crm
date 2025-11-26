@@ -49,6 +49,7 @@ const copyCopierRoutes = require('./routes/copyCopierRoutes');
 const otpRoutes = require('./routes/client/otpRoutes');
 const clientBotxRoutes = require('./routes/client/clientBotxRoutes');
 const adminBotxRoutes = require('./routes/admin/adminBotxRoutes');
+const adminMailRoutes = require('./routes/admin/mailRoutes');
 
 const adminLinkRoutes = require('./routes/admin/linkRoutes');
 const adminBannerRoutes = require('./routes/admin/bannerRoutes');
@@ -135,12 +136,14 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Create uploads directories if they don't exist
 const fs = require('fs');
-const uploadDirs = ['uploads/banners'];
+const uploadDirs = ['uploads/banners', 'uploads/mail-attachments'];
 uploadDirs.forEach(dir => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
 });
+
+
 
 // Health check route
 app.get('/api/health', (req, res) => {
@@ -198,6 +201,7 @@ app.use('/api/admin/ib-withdrawals', adminIBWithdrawalRoutes);
 app.use('/api/admin/botx', adminBotxRoutes);
 app.use('/api/admin/platform-links', adminLinkRoutes);
 app.use('/api/admin/banners', adminBannerRoutes);
+app.use('/api/admin/mail', adminMailRoutes);
 
 
 // Client Routes
