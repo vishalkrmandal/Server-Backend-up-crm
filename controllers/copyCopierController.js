@@ -7,8 +7,6 @@ const COPY_API_URL = process.env.COPY_API_URL || 'https://copyapi.infoapi.biz';
 // Get all masters and their copiers for a user
 exports.getMastersAndCopiers = async (req, res) => {
     try {
-
-
         let userAccounts;
 
         // Check if user is admin

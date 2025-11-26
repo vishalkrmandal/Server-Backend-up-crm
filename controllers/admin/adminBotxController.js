@@ -1,5 +1,9 @@
 const Botx = require('../../models/Botx');
+const BotxMaster = require('../../models/BotxMaster');
 const Account = require('../../models/client/Account');
+const axios = require('axios');
+
+const COPY_API_URL = process.env.COPY_API_URL || 'https://copyapi.infoapi.biz';
 
 // @desc    Get all Botx requests
 // @route   GET /api/admin/Botx/requests
@@ -21,6 +25,7 @@ exports.getAllBotxRequests = async (req, res) => {
             .populate('tradingAccount', 'mt5Account accountType balance')
             .populate('approvedBy', 'firstname lastname email')
             .populate('rejectedBy', 'firstname lastname email')
+            .populate('botxMaster', 'masterAccount algorithmType')
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(parseInt(limit));
@@ -54,7 +59,8 @@ exports.getBotxRequest = async (req, res) => {
             .populate('user', 'firstname lastname email phone')
             .populate('tradingAccount', 'mt5Account accountType balance equity')
             .populate('approvedBy', 'firstname lastname email')
-            .populate('rejectedBy', 'firstname lastname email');
+            .populate('rejectedBy', 'firstname lastname email')
+            .populate('botxMaster', 'masterAccount algorithmType');
 
         if (!request) {
             return res.status(404).json({
@@ -82,6 +88,25 @@ exports.getBotxRequest = async (req, res) => {
 // @access  Private (Admin)
 exports.approveBotxRequest = async (req, res) => {
     try {
+        const { masterAccountId } = req.body;
+
+        if (!masterAccountId) {
+            return res.status(400).json({
+                success: false,
+                message: 'BOTX Master account is required'
+            });
+        }
+
+        // Verify master account exists
+        const masterAccount = await BotxMaster.findById(masterAccountId);
+
+        if (!masterAccount) {
+            return res.status(404).json({
+                success: false,
+                message: 'BOTX Master account not found'
+            });
+        }
+
         const request = await Botx.findById(req.params.id);
 
         if (!request) {
@@ -98,6 +123,14 @@ exports.approveBotxRequest = async (req, res) => {
             });
         }
 
+        // Verify algorithm type matches
+        if (masterAccount.algorithmType !== request.algorithmType) {
+            return res.status(400).json({
+                success: false,
+                message: 'Selected master account algorithm type does not match request'
+            });
+        }
+
         // Deactivate any other active bots for this user
         await Botx.updateMany(
             {
@@ -111,9 +144,24 @@ exports.approveBotxRequest = async (req, res) => {
             }
         );
 
+        // Add copier to master account via Copy API
+        try {
+            await axios.post(`${COPY_API_URL}/api/addAccountToMasterAccount`, {
+                masterAccount: masterAccount.masterAccount,
+                copierAccount: request.mt5Account
+            });
+        } catch (error) {
+            console.error('Error adding copier to master:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Failed to link account to BOTX master'
+            });
+        }
+
         // Update request
         request.status = 'approved';
         request.isActive = true;
+        request.botxMaster = masterAccountId;
         request.approvedBy = req.user.id;
         request.approvedAt = new Date();
         await request.save();
@@ -122,7 +170,8 @@ exports.approveBotxRequest = async (req, res) => {
         await request.populate([
             { path: 'user', select: 'firstname lastname email' },
             { path: 'tradingAccount', select: 'mt5Account accountType balance' },
-            { path: 'approvedBy', select: 'firstname lastname email' }
+            { path: 'approvedBy', select: 'firstname lastname email' },
+            { path: 'botxMaster', select: 'masterAccount algorithmType' }
         ]);
 
         res.status(200).json({
@@ -205,7 +254,8 @@ exports.rejectBotxRequest = async (req, res) => {
 // @access  Private (Admin)
 exports.deactivateBotx = async (req, res) => {
     try {
-        const request = await Botx.findById(req.params.id);
+        const request = await Botx.findById(req.params.id)
+            .populate('botxMaster', 'masterAccount');
 
         if (!request) {
             return res.status(404).json({
@@ -219,6 +269,19 @@ exports.deactivateBotx = async (req, res) => {
                 success: false,
                 message: 'Botx is not active'
             });
+        }
+
+        // Remove copier from master account via Copy API
+        if (request.botxMaster) {
+            try {
+                await axios.post(`${COPY_API_URL}/api/removeCopierFromMaster`, {
+                    masterAccount: request.botxMaster.masterAccount,
+                    copierAccount: request.mt5Account
+                });
+            } catch (error) {
+                console.error('Error removing copier from master:', error);
+                // Continue with deactivation even if API call fails
+            }
         }
 
         request.isActive = false;
@@ -282,6 +345,215 @@ exports.getBotxStatistics = async (req, res) => {
         });
     } catch (error) {
         console.error('Get Botx statistics error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Create BOTX Master account
+// @route   POST /api/admin/Botx/masters
+// @access  Private (Admin)
+exports.createBotxMaster = async (req, res) => {
+    try {
+        const { masterAccount, algorithmType } = req.body;
+
+        if (!masterAccount || !algorithmType) {
+            return res.status(400).json({
+                success: false,
+                message: 'Master account and algorithm type are required'
+            });
+        }
+
+        // Check if master account already exists
+        const existingMaster = await BotxMaster.findOne({ masterAccount });
+
+        if (existingMaster) {
+            return res.status(400).json({
+                success: false,
+                message: 'This master account already exists'
+            });
+        }
+
+        const master = await BotxMaster.create({
+            masterAccount,
+            algorithmType,
+            createdBy: req.user.id
+        });
+
+        await master.populate('createdBy', 'firstname lastname email');
+
+        res.status(201).json({
+            success: true,
+            message: 'BOTX Master account created successfully',
+            data: master
+        });
+    } catch (error) {
+        console.error('Create BOTX Master error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Get all BOTX Masters
+// @route   GET /api/admin/Botx/masters
+// @access  Private (Admin)
+exports.getAllBotxMasters = async (req, res) => {
+    try {
+        const masters = await BotxMaster.find()
+            .populate('createdBy', 'firstname lastname email')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: masters.length,
+            data: masters
+        });
+    } catch (error) {
+        console.error('Get BOTX Masters error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Delete BOTX Master
+// @route   DELETE /api/admin/Botx/masters/:id
+// @access  Private (Admin)
+exports.deleteBotxMaster = async (req, res) => {
+    try {
+        const master = await BotxMaster.findById(req.params.id);
+
+        if (!master) {
+            return res.status(404).json({
+                success: false,
+                message: 'BOTX Master not found'
+            });
+        }
+
+        // Check if any active BOTX requests are using this master
+        const activeBotx = await Botx.findOne({
+            botxMaster: req.params.id,
+            status: 'approved',
+            isActive: true
+        });
+
+        if (activeBotx) {
+            return res.status(400).json({
+                success: false,
+                message: 'Cannot delete master account with active BOTX requests'
+            });
+        }
+
+        await master.deleteOne();
+
+        res.status(200).json({
+            success: true,
+            message: 'BOTX Master deleted successfully'
+        });
+    } catch (error) {
+        console.error('Delete BOTX Master error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Get BOTX accounts summary (like copier page)
+// @route   GET /api/admin/Botx/accounts-summary
+// @access  Private (Admin)
+exports.getBotxAccountsSummary = async (req, res) => {
+    try {
+        // Get all approved BOTX accounts
+        const botxAccounts = await Botx.find({
+            status: 'approved'
+        }).populate([
+            { path: 'user', select: 'firstname lastname email' },
+            { path: 'tradingAccount', select: 'mt5Account balance equity' },
+            { path: 'botxMaster', select: 'masterAccount algorithmType' }
+        ]);
+
+        // If no BOTX accounts, return empty summary
+        if (botxAccounts.length === 0) {
+            return res.status(200).json({
+                success: true,
+                data: []
+            });
+        }
+
+        // Extract MT5 account numbers
+        const copierAccounts = botxAccounts
+            .map(botx => parseInt(botx.mt5Account))
+            .filter(account => !isNaN(account));
+
+        // Fetch data from Copy API
+        const response = await axios.post(`${COPY_API_URL}/api/getAllCopierDetailsByAccouts`, {
+            copiers: copierAccounts
+        });
+
+        if (response.data.status !== 'success') {
+            return res.status(400).json({
+                success: false,
+                message: 'Failed to fetch BOTX account details from Copy API'
+            });
+        }
+
+        const masterAccounts = response.data.masterAccounts || [];
+
+        // Enhance master accounts data with user info from our database
+        const summaryData = masterAccounts.map(master => {
+            // Find all BOTX records for copiers under this master
+            const masterCopiers = master.copiers.map(copier => {
+                const botxRecord = botxAccounts.find(
+                    botx => parseInt(botx.mt5Account) === copier.login
+                );
+
+                return {
+                    ...copier,
+                    user: botxRecord?.user ? {
+                        firstname: botxRecord.user.firstname,
+                        lastname: botxRecord.user.lastname,
+                        email: botxRecord.user.email
+                    } : null,
+                    isActive: botxRecord?.isActive || false,
+                    botxMasterAccount: botxRecord?.botxMaster?.masterAccount || master.login,
+                    algorithmType: botxRecord?.botxMaster?.algorithmType || 'unknown'
+                };
+            });
+
+            // Get algorithm type from first copier's BOTX record
+            const firstBotx = botxAccounts.find(
+                botx => master.copiers.some(copier => copier.login === parseInt(botx.mt5Account))
+            );
+
+            return {
+                login: master.login,
+                name: master.name,
+                commission: master.commission,
+                algorithmType: firstBotx?.botxMaster?.algorithmType || 'unknown',
+                created_at: master.created_at,
+                total_profit: master.total_profit,
+                total_commission: master.total_commission,
+                copiers_count: master.copiers_count,
+                copiers: masterCopiers
+            };
+        });
+
+        res.status(200).json({
+            success: true,
+            data: summaryData
+        });
+    } catch (error) {
+        console.error('Get BOTX accounts summary error:', error);
         res.status(500).json({
             success: false,
             message: 'Server error',

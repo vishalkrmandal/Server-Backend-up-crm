@@ -1,6 +1,9 @@
 const Botx = require('../../models/Botx');
 const Account = require('../../models/client/Account');
 const User = require('../../models/User');
+const axios = require('axios');
+
+const COPY_API_URL = process.env.COPY_API_URL || 'https://copyapi.infoapi.biz';
 
 // @desc    Get algorithm configurations
 // @route   GET /api/Botx/algorithms
@@ -57,6 +60,19 @@ exports.createBotxRequest = async (req, res) => {
             });
         }
 
+        // Check if user already has a pending or approved request
+        const existingBot = await Botx.findOne({
+            user: req.user.id,
+            status: { $in: ['pending', 'approved'] }
+        });
+
+        if (existingBot) {
+            return res.status(400).json({
+                success: false,
+                message: `You already have a ${existingBot.status} BOTX request. Please wait for it to be processed or cancel it first.`
+            });
+        }
+
         // Verify trading account belongs to user
         const account = await Account.findOne({
             _id: tradingAccountId,
@@ -67,19 +83,6 @@ exports.createBotxRequest = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: 'Trading account not found'
-            });
-        }
-
-        // Check if account already has an active or pending bot
-        const existingBot = await Botx.findOne({
-            tradingAccount: tradingAccountId,
-            status: { $in: ['pending', 'approved'] }
-        });
-
-        if (existingBot) {
-            return res.status(400).json({
-                success: false,
-                message: `You already have an ${existingBot.status} bot configured for account ${account.mt5Account}`
             });
         }
 
@@ -154,6 +157,7 @@ exports.getMyBotxRequests = async (req, res) => {
     try {
         const requests = await Botx.find({ user: req.user.id })
             .populate('tradingAccount', 'mt5Account accountType balance')
+            .populate('botxMaster', 'masterAccount algorithmType')
             .sort({ createdAt: -1 });
 
         res.status(200).json({
@@ -182,6 +186,7 @@ exports.getActiveBotx = async (req, res) => {
             isActive: true
         })
             .populate('tradingAccount', 'mt5Account accountType balance')
+            .populate('botxMaster', 'masterAccount algorithmType')
             .sort({ approvedAt: -1 });
 
         res.status(200).json({
@@ -224,6 +229,109 @@ exports.cancelBotxRequest = async (req, res) => {
         });
     } catch (error) {
         console.error('Cancel Botx request error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error',
+            error: error.message
+        });
+    }
+};
+
+// @desc    Get BOTX accounts summary for user
+// @route   GET /api/Botx/summary
+// @access  Private (Client)
+exports.getBotxSummary = async (req, res) => {
+    try {
+        // Get all approved BOTX requests for user with their MT5 accounts
+        const botxAccounts = await Botx.find({
+            user: req.user.id,
+            status: 'approved'
+        }).populate('tradingAccount', 'mt5Account balance equity')
+            .populate('botxMaster', 'masterAccount algorithmType');
+
+        // If no BOTX accounts, return empty summary
+        if (botxAccounts.length === 0) {
+            return res.status(200).json({
+                success: true,
+                data: {
+                    totalAccounts: 0,
+                    totalBalance: 0,
+                    totalProfit: 0,
+                    dailyProfit: 0,
+                    masters: []
+                }
+            });
+        }
+
+        // Extract MT5 account numbers
+        const copierAccounts = botxAccounts
+            .map(botx => parseInt(botx.mt5Account))
+            .filter(account => !isNaN(account));
+
+        // Fetch data from Copy API
+        const response = await axios.post(`${COPY_API_URL}/api/getAllCopierDetailsByAccouts`, {
+            copiers: copierAccounts
+        });
+
+        if (response.data.status !== 'success') {
+            return res.status(400).json({
+                success: false,
+                message: 'Failed to fetch BOTX account details from Copy API'
+            });
+        }
+
+        const masterAccounts = response.data.masterAccounts || [];
+
+        // Calculate statistics from API response
+        let totalAccounts = 0;
+        let totalBalance = 0;
+        let totalProfit = 0;
+        let dailyProfit = 0;
+
+        masterAccounts.forEach(master => {
+            if (master.copiers && Array.isArray(master.copiers)) {
+                master.copiers.forEach(copier => {
+                    totalAccounts++;
+                    totalBalance += copier.balance || 0;
+                    totalProfit += copier.totalProfit || 0;
+
+                    // Calculate daily profit (last 24 hours)
+                    if (copier.created_at) {
+                        const hoursDiff = (Date.now() - new Date(copier.created_at).getTime()) / (1000 * 60 * 60);
+                        if (hoursDiff <= 24) {
+                            dailyProfit += copier.totalProfit || 0;
+                        }
+                    }
+                });
+            }
+        });
+
+        // Map master accounts with additional info from our database
+        const mastersWithDetails = masterAccounts.map(master => {
+            // Find corresponding BOTX records for this master
+            const masterBotxAccounts = botxAccounts.filter(botx =>
+                master.copiers.some(copier => copier.login === parseInt(botx.mt5Account))
+            );
+
+            return {
+                ...master,
+                algorithmType: masterBotxAccounts[0]?.botxMaster?.algorithmType || 'unknown',
+                botxMasterAccount: masterBotxAccounts[0]?.botxMaster?.masterAccount || master.login
+            };
+        });
+
+        res.status(200).json({
+            success: true,
+            data: {
+                totalAccounts,
+                totalBalance,
+                totalProfit,
+                dailyProfit,
+                masters: mastersWithDetails
+            }
+        });
+    } catch (error) {
+        console.error('Get BOTX summary error:', error);
         res.status(500).json({
             success: false,
             message: 'Server error',

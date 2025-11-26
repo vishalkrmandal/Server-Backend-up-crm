@@ -25,6 +25,20 @@ const botxSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    // Add after line 15 (after algorithmName field):
+    botxMaster: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'BotxMaster',
+        default: null
+    },
+    dailyProfit: {
+        type: Number,
+        default: 0
+    },
+    lastProfitUpdate: {
+        type: Date,
+        default: null
+    },
     minimumDeposit: {
         type: Number,
         required: true

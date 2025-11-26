@@ -55,7 +55,7 @@ exports.sendMailToSelected = async (req, res) => {
             const htmlContent = customEmailTemplate(recipientName, content, subject);
 
             return transporter.sendMail({
-                from: process.env.EMAIL_FROM,
+                from: `"${process.env.SITE_NAME}" <${process.env.EMAIL_FROM}>`,
                 to: email,
                 subject: subject,
                 html: htmlContent,
@@ -125,7 +125,7 @@ exports.sendMailToAll = async (req, res) => {
             const htmlContent = customEmailTemplate(recipientName, content, subject);
 
             return transporter.sendMail({
-                from: process.env.EMAIL_FROM,
+                from: `"${process.env.SITE_NAME}" <${process.env.EMAIL_FROM}>`,
                 to: user.email,
                 subject: subject,
                 html: htmlContent,
