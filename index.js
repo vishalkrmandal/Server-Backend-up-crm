@@ -57,8 +57,9 @@ const adminBotxRoutes = require('./routes/admin/adminBotxRoutes');
 const principalLockRoutes = require('./routes/admin/principalLockRoutes');
 const walletRoutes = require('./routes/client/walletRoutes');
 const adminWalletWithdrawalRoutes = require('./routes/admin/walletWithdrawalRoutes');
-
 const kycRoutes = require('./routes/admin/kycRoutes');
+const adminMailRoutes = require('./routes/admin/mailRoutes');
+
 
 const adminLinkRoutes = require('./routes/admin/linkRoutes');
 const adminBannerRoutes = require('./routes/admin/bannerRoutes');
@@ -146,12 +147,14 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Create uploads directories if they don't exist
 const fs = require('fs');
-const uploadDirs = ['uploads/banners'];
+const uploadDirs = ['uploads/banners', 'uploads/mail-attachments'];
 uploadDirs.forEach(dir => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
 });
+
+
 
 // Health check route
 app.get('/api/health', (req, res) => {
@@ -229,6 +232,7 @@ app.use('/api/admin/kyc', kycRoutes);
 app.use('/api/admin/platform-links', adminLinkRoutes);
 app.use('/api/admin/banners', adminBannerRoutes);
 app.use('/api/admin/wallet-withdrawals', adminWalletWithdrawalRoutes);
+app.use('/api/admin/mail', adminMailRoutes);
 
 
 
