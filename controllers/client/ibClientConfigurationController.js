@@ -255,9 +255,26 @@ exports.getIBDashboardSummary = async (req, res) => {
 
         const withdrawableBalance = totalCommission - totalWithdrawn;
 
-        // Fixed: Get partners count using the corrected method
+        // Get partners count using the corrected method
         const partners = await this.getAllDownlinePartners(ibConfiguration._id);
         const partnersCount = partners.length;
+
+        // ✅ ADD THIS BLOCK - Get total balance and equity from all partners
+        const partnerUserIds = partners.map(p => p.userId._id);
+
+        const accountStats = await Account.aggregate([
+            { $match: { user: { $in: partnerUserIds } } },
+            {
+                $group: {
+                    _id: null,
+                    totalBalance: { $sum: "$balance" },
+                    totalEquity: { $sum: "$equity" }
+                }
+            }
+        ]);
+
+        const totalBalance = accountStats.length > 0 ? accountStats[0].totalBalance : 0;
+        const totalEquity = accountStats.length > 0 ? accountStats[0].totalEquity : 0;
 
         res.status(200).json({
             success: true,
@@ -265,7 +282,9 @@ exports.getIBDashboardSummary = async (req, res) => {
                 totalCommission,
                 withdrawableBalance,
                 totalWithdrawals: totalWithdrawn,
-                partnersCount
+                partnersCount,
+                totalBalance,      // ✅ ADD THIS
+                totalEquity        // ✅ ADD THIS
             }
         });
     } catch (error) {
