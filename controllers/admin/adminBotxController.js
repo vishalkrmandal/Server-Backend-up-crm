@@ -107,7 +107,8 @@ exports.approveBotxRequest = async (req, res) => {
             });
         }
 
-        const request = await Botx.findById(req.params.id);
+        const request = await Botx.findById(req.params.id)
+            .populate('tradingAccount', 'balance');
 
         if (!request) {
             return res.status(404).json({
@@ -144,14 +145,42 @@ exports.approveBotxRequest = async (req, res) => {
             }
         );
 
-        // Add copier to master account via Copy API
+        // Add copier to master account via Copy API using FormData
         try {
-            await axios.post(`${COPY_API_URL}/api/addAccountToMasterAccount`, {
-                masterAccount: masterAccount.masterAccount,
-                copierAccount: request.mt5Account
-            });
+            const formData = new FormData();
+            formData.append('userId', process.env.User_Id);
+            formData.append('mt5Account', request.mt5Account);
+            formData.append('masterAccount', masterAccount.masterAccount);
+            formData.append('min_invest', request.minimumDeposit.toString());
+
+            const response = await axios.post(
+                `${COPY_API_URL}/api/addAccountToMasterByCheckingBalance`,
+                formData,
+                {
+                    headers: {
+                        ...formData.getHeaders()
+                    }
+                }
+            );
+
+            // Check if external API returned error
+            if (response.data.error) {
+                return res.status(400).json({
+                    success: false,
+                    message: response.data.message || 'Failed to link account to BOTX master'
+                });
+            }
         } catch (error) {
             console.error('Error adding copier to master:', error);
+
+            // Handle external API errors
+            if (error.response && error.response.data) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.response.data.message || 'Failed to link account to BOTX master'
+                });
+            }
+
             return res.status(500).json({
                 success: false,
                 message: 'Failed to link account to BOTX master'
