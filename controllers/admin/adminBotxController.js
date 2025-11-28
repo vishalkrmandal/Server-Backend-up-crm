@@ -2,6 +2,7 @@ const Botx = require('../../models/Botx');
 const BotxMaster = require('../../models/BotxMaster');
 const Account = require('../../models/client/Account');
 const axios = require('axios');
+const FormData = require('form-data');
 
 const COPY_API_URL = process.env.COPY_API_URL || 'https://copyapi.infoapi.biz';
 
@@ -300,19 +301,28 @@ exports.deactivateBotx = async (req, res) => {
             });
         }
 
-        // Remove copier from master account via Copy API
-        if (request.botxMaster) {
-            try {
-                await axios.post(`${COPY_API_URL}/api/removeCopierFromMaster`, {
-                    masterAccount: request.botxMaster.masterAccount,
-                    copierAccount: request.mt5Account
-                });
-            } catch (error) {
-                console.error('Error removing copier from master:', error);
-                // Continue with deactivation even if API call fails
+        // Remove copier account via Copy API - MUST succeed
+        const formData = new FormData();
+        formData.append('mt5Account', request.mt5Account.toString());
+
+        const response = await axios.post(
+            `${COPY_API_URL}/api/deleteUserAccount`,
+            formData,
+            {
+                headers: {
+                    ...formData.getHeaders(),
+                }
             }
+        );
+
+        if (response.data.message !== 'user accounts deleted.') {
+            return res.status(400).json({
+                success: false,
+                message: 'Failed to unlink copier account from Copy API'
+            });
         }
 
+        // Only proceed with database update if API call succeeds
         request.isActive = false;
         await request.save();
 
@@ -331,7 +341,7 @@ exports.deactivateBotx = async (req, res) => {
         console.error('Deactivate Botx error:', error);
         res.status(500).json({
             success: false,
-            message: 'Server error',
+            message: 'Failed to deactivate Botx',
             error: error.message
         });
     }
