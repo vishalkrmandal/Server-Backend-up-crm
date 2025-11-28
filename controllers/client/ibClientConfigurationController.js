@@ -317,6 +317,25 @@ exports.getIBDashboardByTier = async (req, res) => {
         const allPartners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
         const tierPartners = allPartners.filter(partner => partner.level === tierLevel);
 
+        // ✅ Get Tier 1 partners specifically for tierSum calculation
+        const tier1Partners = allPartners.filter(partner => partner.level === 1);
+        const tier1UserIds = tier1Partners.map(p => p.userId._id);
+
+        // ✅ Calculate tierSum from Tier 1 partners only
+        let tierSum = 0;
+        if (tier1UserIds.length > 0) {
+            const tier1AccountStats = await Account.aggregate([
+                { $match: { user: { $in: tier1UserIds } } },
+                {
+                    $group: {
+                        _id: null,
+                        totalBalance: { $sum: "$balance" }
+                    }
+                }
+            ]);
+            tierSum = tier1AccountStats.length > 0 ? tier1AccountStats[0].totalBalance : 0;
+        }
+
         if (tierPartners.length === 0) {
             return res.status(200).json({
                 success: true,
@@ -327,18 +346,18 @@ exports.getIBDashboardByTier = async (req, res) => {
                     totalVolumeTraded: 0,
                     totalRebates: 0,
                     totalClients: 0,
-                    tierSum: 0,
-                    thresholds: [], // Changed from single levelThreshold
-                    eligibilityByAccountType: {} // New field
+                    tierSum, // ✅ Always shows Tier 1 total balance
+                    thresholds: [],
+                    eligibilityByAccountType: {}
                 },
                 clients: []
             });
         }
 
-        // Get partner IDs for aggregation
+        // Get partner IDs for aggregation (for current tier)
         const partnerUserIds = tierPartners.map(p => p.userId._id);
 
-        // Get total MT5 balance and equity
+        // Get total MT5 balance and equity (for current tier)
         const accountStats = await Account.aggregate([
             { $match: { user: { $in: partnerUserIds } } },
             {
@@ -352,7 +371,7 @@ exports.getIBDashboardByTier = async (req, res) => {
 
         const totalMT5Balance = accountStats.length > 0 ? accountStats[0].totalBalance : 0;
 
-        // ✅ NEW: Get total deposits
+        // Get total deposits
         const depositStats = await Deposit.aggregate([
             {
                 $match: {
@@ -364,7 +383,7 @@ exports.getIBDashboardByTier = async (req, res) => {
         ]);
         const totalDeposits = depositStats.length > 0 ? depositStats[0].total : 0;
 
-        // ✅ NEW: Get total withdrawals
+        // Get total withdrawals
         const withdrawalStats = await Withdrawal.aggregate([
             {
                 $match: {
@@ -397,11 +416,11 @@ exports.getIBDashboardByTier = async (req, res) => {
 
         const totalRebates = rebateStats.length > 0 ? rebateStats[0].total : 0;
 
-        // ✅ NEW: Get tier configurations for all groups
-        const tierConfigs = await IBConfiguration.find({ level: tierLevel + 1 })
+        // Get tier configurations for all groups
+        const tierConfigs = await IBConfiguration.find({ level: tierLevel })
             .populate('groupId');
 
-        // ✅ NEW: Group thresholds by value
+        // Group thresholds by value
         const thresholdMap = {};
         tierConfigs.forEach(config => {
             const threshold = config.thresholdBalance;
@@ -413,27 +432,24 @@ exports.getIBDashboardByTier = async (req, res) => {
             thresholdMap[threshold].push(groupName);
         });
 
-        // Convert to array format
+        // ✅ FIXED: Convert to array format - isEligible based on tierSum
         const thresholds = Object.entries(thresholdMap).map(([threshold, groups]) => ({
             threshold: parseFloat(threshold),
             accountTypes: groups,
-            isEligible: totalMT5Balance >= parseFloat(threshold)
+            isEligible: tierSum >= parseFloat(threshold) // ✅ Changed from totalMT5Balance to tierSum
         }));
 
-        // Calculate tier sum as the total MT5 balance for this tier level
-        const tierSum = totalMT5Balance;
-
-        // ✅ NEW: Calculate eligibility by account type
+        // ✅ FIXED: Calculate eligibility by account type - based on tierSum
         const eligibilityByAccountType = {};
         tierConfigs.forEach(config => {
             const groupName = config.groupId ? config.groupId.name : 'Unknown';
             eligibilityByAccountType[groupName] = {
                 threshold: config.thresholdBalance,
-                isEligible: totalMT5Balance >= config.thresholdBalance
+                isEligible: tierSum >= config.thresholdBalance // ✅ Changed from totalMT5Balance to tierSum
             };
         });
 
-        // ✅ NEW: Get detailed client list with ALL MT5 accounts
+        // Get detailed client list with ALL MT5 accounts
         const clientDetails = await Promise.all(tierPartners.map(async (partner) => {
             // Get ALL accounts for this partner
             const allAccounts = await Account.find({ user: partner.userId._id });
@@ -481,7 +497,7 @@ exports.getIBDashboardByTier = async (req, res) => {
                 { $group: { _id: null, total: { $sum: "$amount" } } }
             ]);
 
-            // ✅ NEW: Format accounts with detailed info
+            // Format accounts with detailed info
             const accounts = allAccounts.map(acc => ({
                 mt5Account: acc.mt5Account,
                 accountType: acc.accountType,
@@ -500,8 +516,8 @@ exports.getIBDashboardByTier = async (req, res) => {
                 volumeTraded: volumeData.length > 0 ? volumeData[0].volume : 0,
                 rebate: rebateData.length > 0 ? rebateData[0].rebate : 0,
                 regDate: partner.createdAt,
-                accounts: accounts, // ✅ NEW: Array of all MT5 accounts
-                accountCount: accounts.length // ✅ NEW: Total number of accounts
+                accounts: accounts,
+                accountCount: accounts.length
             };
         }));
 
@@ -514,9 +530,9 @@ exports.getIBDashboardByTier = async (req, res) => {
                 totalVolumeTraded,
                 totalRebates,
                 totalClients: tierPartners.length,
-                tierSum,
-                thresholds, // ✅ NEW: Array of thresholds with account types
-                eligibilityByAccountType // ✅ NEW: Eligibility per account type
+                tierSum, // ✅ Always shows Tier 1 total MT5 balance
+                thresholds,
+                eligibilityByAccountType
             },
             clients: clientDetails
         });
@@ -549,6 +565,25 @@ exports.getAvailableTiers = async (req, res) => {
         // Get unique levels from partners
         const availableLevels = [...new Set(allPartners.map(p => p.level))].sort((a, b) => a - b);
 
+        // ✅ START: ADD THIS BLOCK HERE
+        // Get Tier 1 partners for eligibility calculation
+        const tier1Partners = allPartners.filter(partner => partner.level === 1);
+        const tier1UserIds = tier1Partners.map(p => p.userId._id);
+        // Calculate tierSum from Tier 1 partners only
+        let tierSum = 0;
+        if (tier1UserIds.length > 0) {
+            const tier1AccountStats = await Account.aggregate([
+                { $match: { user: { $in: tier1UserIds } } },
+                {
+                    $group: {
+                        _id: null,
+                        totalBalance: { $sum: "$balance" }
+                    }
+                }
+            ]);
+            tierSum = tier1AccountStats.length > 0 ? tier1AccountStats[0].totalBalance : 0;
+        }
+
         // Get max level from admin configuration
         const maxConfig = await IBConfiguration.findOne().sort({ level: -1 });
         const maxTier = maxConfig ? maxConfig.level - 1 : 7;
@@ -559,11 +594,19 @@ exports.getAvailableTiers = async (req, res) => {
         // Get tier configurations
         const tierConfigs = await IBConfiguration.find().populate('groupId').sort({ level: 1 });
 
-        const tiersWithData = allTiers.map(tier => ({
-            tier,
-            hasData: availableLevels.includes(tier),
-            config: tierConfigs.find(c => c.level === tier + 1) || null
-        }));
+        const tiersWithData = allTiers.map(tier => {
+            const config = tierConfigs.find(c => c.level === tier);
+            const hasPartnersInTier = availableLevels.includes(tier);
+
+            // Check eligibility: partners must exist AND tierSum must meet threshold
+            const isEligible = config ? tierSum >= config.thresholdBalance : false;
+
+            return {
+                tier,
+                hasData: hasPartnersInTier && isEligible, // Only true when both conditions are met
+                config: config || null
+            };
+        });
 
         res.status(200).json({
             success: true,
@@ -651,7 +694,12 @@ exports.getPartnersList = async (req, res) => {
             try {
                 // Get total volume from this partner's transactions
                 const commissions = await IBCommission.aggregate([
-                    { $match: { clientId: partner.userId._id } },
+                    {
+                        $match: {
+                            ibConfigurationId: ibConfiguration._id,  // Add this line
+                            clientId: partner.userId._id
+                        }
+                    },
                     { $group: { _id: null, total: { $sum: "$volume" } } }
                 ]);
 
