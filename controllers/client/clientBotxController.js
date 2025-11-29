@@ -299,7 +299,7 @@ exports.getBotxSummary = async (req, res) => {
                     if (copier.created_at) {
                         const hoursDiff = (Date.now() - new Date(copier.created_at).getTime()) / (1000 * 60 * 60);
                         if (hoursDiff <= 24) {
-                            dailyProfit += copier.totalProfit || 0;
+                            dailyProfit += copier.todayProfit || 0;
                         }
                     }
                 });
@@ -316,7 +316,8 @@ exports.getBotxSummary = async (req, res) => {
             return {
                 ...master,
                 algorithmType: masterBotxAccounts[0]?.botxMaster?.algorithmType || 'unknown',
-                botxMasterAccount: masterBotxAccounts[0]?.botxMaster?.masterAccount || master.login
+                botxMasterAccount: masterBotxAccounts[0]?.botxMaster?.masterAccount || master.login,
+                isActive: masterBotxAccounts.some(botx => botx.isActive)
             };
         });
 

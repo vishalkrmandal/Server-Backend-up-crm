@@ -8,7 +8,8 @@ const {
     verifyReferralCode,
     getIBTree,
     getIBDashboardByTier,
-    getAvailableTiers
+    getAvailableTiers,
+    getPartnersAccounts
 } = require('../../controllers/client/ibClientConfigurationController');
 const { protect, authorize } = require('../../middlewares/auth');
 
@@ -23,6 +24,8 @@ router.get('/my-code', protect, authorize('client'), getMyIBConfiguration);
 router.get('/dashboard', protect, authorize('client'), getIBDashboardSummary);
 router.get('/partners', protect, authorize('client'), getPartnersList);
 router.get('/tree', protect, authorize('client'), getIBTree);
+
+router.get('/user/partners-accounts', protect, authorize('client', 'admin'), getPartnersAccounts);
 
 
 router.get('/dashboard/tier/:tier', protect, authorize('client'), getIBDashboardByTier);
