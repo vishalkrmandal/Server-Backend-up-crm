@@ -386,18 +386,21 @@ class TradeSyncService {
 
     async getLevel1DownlineBalance(ibConfigId) {
         try {
+            console.log(`🔍 Calculating level 1 downline balance for IB config: ${ibConfigId}`);
             // Find all direct children (level 1 downlines) of this IB
             const level1Downlines = await IBClientConfiguration.find({
                 parent: ibConfigId,
-                status: 'active'
+                // status: 'active'
             }).select('userId').lean();
+
+            console.log(`level1Downlines:`, level1Downlines);
 
             if (level1Downlines.length === 0) {
                 console.log(`ℹ️ No level 1 downlines found for IB config: ${ibConfigId}`);
                 return 0;
             }
 
-            console.log(`📊 Found ${level1Downlines.length} level 1 downlines`);
+            console.log(`📊 Found ${level1Downlines.length} level 1 downlines for IB config: ${ibConfigId}`);
 
             // Get all userIds
             const userIds = level1Downlines.map(config => config.userId);
