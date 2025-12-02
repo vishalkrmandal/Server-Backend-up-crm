@@ -15,6 +15,9 @@ const cron = require('node-cron');
 // Import the trade sync service
 const tradeSyncService = require('./services/tradeSyncService');
 
+// Import the account sync service
+const accountSyncService = require('./services/accountSyncService');
+
 
 // Import routes
 const authRoutes = require('./routes/authRoutes');
@@ -154,6 +157,23 @@ app.get('/api/sync/status', (req, res) => {
   }
 });
 
+// Account sync status route
+app.get('/api/account-sync/status', (req, res) => {
+  try {
+    const syncStatus = accountSyncService.getSyncStatus();
+    res.status(200).json({
+      success: true,
+      syncStatus
+    });
+  } catch (error) {
+    console.error('Account sync status error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get account sync status'
+    });
+  }
+});
+
 // IMPORTANT: Add notification middleware BEFORE routes that need it
 app.use(addNotificationTriggers);
 
@@ -272,5 +292,13 @@ server.listen(PORT, async () => {
     console.log('🔄 Automated trade sync service started successfully!');
   } catch (error) {
     console.error('❌ Failed to start trade sync service:', error);
+  }
+
+  // Start the automated account sync service
+  try {
+    await accountSyncService.startAutoSync();
+    console.log('💰 Automated account sync service started successfully!');
+  } catch (error) {
+    console.error('❌ Failed to start account sync service:', error);
   }
 });
