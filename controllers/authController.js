@@ -253,7 +253,17 @@ exports.verifyEmail = async (req, res, next) => {
         await user.save();
 
         // Redirect to login page with success message
-        res.redirect(`${config.CLIENT_URL}/?verified=true`);
+        res.send(`
+            <html>
+                <head><title>Redirecting...</title></head>
+                <body>
+                    <script>window.location.href = "${config.CLIENT_URL}/?verified=true";</script>
+                    <noscript>
+                        <p>Redirecting... If not redirected, <a href="${config.CLIENT_URL}/?verified=true">click here</a></p>
+                    </noscript>
+                </body>
+            </html>
+        `);
     } catch (error) {
         console.error('Email verification error:', error);
         res.status(500).json({

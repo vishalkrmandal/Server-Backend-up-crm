@@ -182,7 +182,7 @@ exports.getMyIBConfiguration = async (req, res) => {
             });
 
         if (!ibConfiguration) {
-            return res.status(404).json({
+            return res.status(204).json({
                 success: false,
                 message: 'No IB configuration found for this user'
             });

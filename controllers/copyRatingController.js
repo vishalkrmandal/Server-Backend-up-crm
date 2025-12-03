@@ -31,7 +31,7 @@ const getAvatar = (name) => {
 exports.getAllMasters = async (req, res) => {
     try {
         const response = await axios.post(`${process.env.COPY_API_URL}/api/getAllMasterByManagerIndex`, {
-            Manager_Index: parseInt(process.env.Manager_Index)
+            Manager_Index: parseInt(process.env.Copy_Manager_Index)
         });
 
         if (response.data.error) {

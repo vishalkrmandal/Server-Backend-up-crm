@@ -430,7 +430,7 @@ exports.deleteMaster = async (req, res) => {
 async function checkIfMasterExists(mt5Account) {
     try {
         const response = await axios.post(`${process.env.COPY_API_URL}/api/getAllMasterAndLinkedAccountsByManagerIndex`, {
-            Manager_Index: parseInt(process.env.Manager_Index) || 1,
+            Manager_Index: parseInt(process.env.Copy_Manager_Index) || 1,
             accounts: [parseInt(mt5Account)]
         });
 
