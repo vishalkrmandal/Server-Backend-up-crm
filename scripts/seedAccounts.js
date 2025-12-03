@@ -2,6 +2,7 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') }
 const mongoose = require('mongoose');
 const axios = require('axios');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
 const connectDB = require('../config/db');
 const User = require('../models/User');
 const Account = require('../models/client/Account');
@@ -24,6 +25,47 @@ const Account = require('../models/client/Account');
         process.exit(1);
     }
 
+    // ---------------------------------------
+    // EMAIL VALIDATION + AUTO GENERATION LOGIC
+    // ---------------------------------------
+
+    let emailFromApiCount = 0;
+    let emailGeneratedCount = 0;
+    const problematicRecords = [];
+
+    function cleanForEmail(str) {
+        return (str || "")
+            .toLowerCase()
+            .normalize("NFD")                          // remove unicode accents
+            .replace(/[\u0300-\u036f]/g, "")          // remove combining marks
+            .replace(/[^a-z0-9]/g, "")                // keep ONLY a–z and 0–9
+            .trim();
+    }
+
+    function generateEmail(firstname, lastname) {
+        const cleanFirst = cleanForEmail(firstname);
+        const cleanLast = cleanForEmail(lastname);
+
+        // Both firstname and lastname empty? → fallback
+        const finalFirst = cleanFirst || "user";
+        const finalLast = cleanLast || Math.floor(Math.random() * 99999);
+
+        return `${finalFirst}${finalLast}@gmail.com`;  // always valid for your regex
+    }
+
+    function getValidEmail(email, firstname, lastname) {
+        email = (email || "").trim().toLowerCase();
+        const strictRegex = /^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+        if (email && strictRegex.test(email)) {
+            emailFromApiCount++;
+            return email;
+        }
+
+        emailGeneratedCount++;
+        return generateEmail(firstname, lastname);
+    }
+
     try {
         console.log(`🌐 Fetching data from external API: ${BASE_URL}/GetUserList?Manager_Index=${MANAGER_INDEX}`);
         const { data } = await axios.get(`${BASE_URL}/GetUserList?Manager_Index=${MANAGER_INDEX}`);
@@ -41,10 +83,6 @@ const Account = require('../models/client/Account');
 
         for (const item of data.lstUsers) {
             try {
-                // ✅ Filter only contest.vikr02 group
-                if (item.Group_Name !== 'Auroc\\contest.vikr02') {
-                    continue;
-                }
                 const fullName = (item.First || '').trim();
                 if (!fullName) {
                     console.log('⚠️ Skipping record with empty "First" field:', item);
@@ -52,19 +90,52 @@ const Account = require('../models/client/Account');
                 }
 
                 // ✅ Split name logic
-                const lastSpaceIndex = fullName.lastIndexOf(' ');
                 let firstname = '';
                 let lastname = '';
 
-                if (lastSpaceIndex !== -1) {
-                    firstname = fullName.substring(0, lastSpaceIndex).trim();
-                    lastname = fullName.substring(lastSpaceIndex + 1).trim();
-                } else {
-                    firstname = fullName;
-                    lastname = 'blank';
+                const isValidEmail = /^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+                const nameIsEmail = isValidEmail.test(fullName);
+
+                // --- CASE 1: If First is an email → extract name from email ---
+                if (nameIsEmail) {
+                    firstname = fullName.split("@")[0];   // before @
+                    lastname = ".";
                 }
 
-                const email = `${firstname.replace(/\s+/g, '').toLowerCase()}${lastname ? lastname.toLowerCase() : ''}@gmail.com`;
+                // --- CASE 2: Normal name using YOUR ORIGINAL SPLIT LOGIC ---
+                else {
+                    const lastSpaceIndex = fullName.lastIndexOf(" ");
+
+                    if (lastSpaceIndex !== -1) {
+                        firstname = fullName.substring(0, lastSpaceIndex).trim();
+                        lastname = fullName.substring(lastSpaceIndex + 1).trim();
+                    } else {
+                        firstname = fullName;
+                        lastname = ".";
+                    }
+                }
+
+                // -----------------------------
+                // EMAIL VALIDATION + GENERATION
+                // -----------------------------
+                let email = getValidEmail(item.EmailID, firstname, lastname);
+
+                // Extract & clean phone
+                let phone = (item.Phone || "")
+                    .toString()
+                    .replace(/[\s\-\(\)]/g, "")   // remove space, dash, brackets
+                    .replace(/^00/, "+")          // handle 00 prefix
+                    .trim();
+
+                // Add + if missing but looks like country code
+                if (phone && !phone.startsWith("+") && phone.length > 10) {
+                    phone = "+" + phone;
+                }
+
+                // Fallback
+                if (!phone || phone.length < 10) {
+                    phone = "9876543210";
+                }
 
                 // Check cache or create user
                 let userId;
@@ -78,9 +149,9 @@ const Account = require('../models/client/Account');
                             lastname,
                             email,
                             role: 'client',
-                            password: 'Aucapitalmarket@123',
+                            password: 'Kaizenfortun@123',
                             country: { name: 'india', state: 'delhi' },
-                            phone: '9876543210',
+                            phone: phone,
                             dateofbirth: new Date(),
                             isEmailVerified: true,
                             status: 'activated',
@@ -107,7 +178,7 @@ const Account = require('../models/client/Account');
 
                 // Extract account type from Group_Name
                 const groupParts = (item.Group_Name || '').split('\\');
-                const accountType = groupParts.pop()?.trim() || 'Standard';
+                const accountType = groupParts.pop()?.trim() || 'STANDARD';
 
                 // Create account
                 const account = new Account({
@@ -119,11 +190,11 @@ const Account = require('../models/client/Account');
                     leverage: item.Leverage || 100,
                     accountType: accountType.toUpperCase(),
                     groupName: item.Group_Name || '',
-                    platform: 'Auro Market',
+                    platform: 'Fxc Global',
                     balance: item.Balance || 0,
                     equity: item.Equity || 0,
                     status: false,
-                    managerIndex: '15',
+                    managerIndex: `${process.env.Manager_Index}`,
                 });
 
                 await account.save();
@@ -132,6 +203,15 @@ const Account = require('../models/client/Account');
 
             } catch (err) {
                 failedRecords++;
+                const errorRecord = {
+                    name: item.First || 'Unknown',
+                    mt5Account: item.MT5Account || 'N/A',
+                    email: item.EmailID || 'N/A',
+                    phone: item.Phone || 'N/A',
+                    groupName: item.Group_Name || 'N/A',
+                    error: err.message
+                };
+                problematicRecords.push(errorRecord);
                 console.error(`❌ Error processing record:
   Name: ${item.First || 'Unknown'}
   MT5Account: ${item.MT5Account || 'N/A'}
@@ -152,6 +232,23 @@ const Account = require('../models/client/Account');
         console.log(`⏭️ Skipped duplicates: ${skippedAccounts}`);
         console.log(`🚫 Failed records caught: ${failedRecords}`);
         console.log(`⚠️ Possibly unprocessed: ${possiblyFailed}`);
+
+        console.log('\n📧 Email Report:');
+        console.log(`   ✔ Valid emails from API: ${emailFromApiCount}`);
+        console.log(`   ✔ Generated emails (missing/invalid): ${emailGeneratedCount}`);
+
+        if (problematicRecords.length > 0) {
+            console.log('\n⚠️ Problematic Records:');
+            console.log(JSON.stringify(problematicRecords, null, 2));
+
+            // Save to file
+            const timestamp = new Date().toISOString().replace(/:/g, '-').split('.')[0];
+            const filename = `failed-records-${timestamp}.json`;
+            fs.writeFileSync(filename, JSON.stringify(problematicRecords, null, 2));
+            console.log(`\n💾 Failed records saved to: ${filename}`);
+        } else {
+            console.log('\n✅ No problematic records found!');
+        }
 
     } catch (err) {
         console.error('❌ API request or processing failed:', err.message);

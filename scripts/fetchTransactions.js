@@ -3,6 +3,7 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') }
 const path = require('path');
 const axios = require('axios');
 const mongoose = require('mongoose');
+const fs = require('fs');
 const connectDB = require('../config/db');
 
 const Account = require('../models/client/Account');
@@ -73,6 +74,11 @@ const DEFAULT_WITHDRAWAL = {
     let apiErrors = 0;
     let saveErrors = 0;
 
+    // Error tracking arrays
+    const problematicRecords = [];
+    const apiErrorRecords = [];
+    const saveErrorRecords = [];
+
     try {
         // Load all accounts with their user field (ObjectId)
         const accounts = await Account.find({}).select('_id user mt5Account accountType');
@@ -95,11 +101,23 @@ const DEFAULT_WITHDRAWAL = {
                 if (!Array.isArray(data)) {
                     console.error(`⚠️ Unexpected API response for MT5 ${mt5}:`, data);
                     apiErrors++;
+                    apiErrorRecords.push({
+                        mt5Account: mt5,
+                        accountId: acc._id.toString(),
+                        userId: acc.user?.toString() || 'N/A',
+                        error: 'Unexpected API response format',
+                        response: JSON.stringify(data)
+                    });
                     continue;
                 }
 
                 if (!acc.user) {
                     console.warn(`⚠️ Account ${mt5} has no linked user ObjectId. Skipping inserts.`);
+                    problematicRecords.push({
+                        mt5Account: mt5,
+                        accountId: acc._id.toString(),
+                        issue: 'No linked user ObjectId'
+                    });
                     continue;
                 }
 
@@ -107,6 +125,12 @@ const DEFAULT_WITHDRAWAL = {
                 const userExists = await User.exists({ _id: acc.user });
                 if (!userExists) {
                     console.warn(`⚠️ Linked user ${acc.user} not found for account ${mt5}. Skipping.`);
+                    problematicRecords.push({
+                        mt5Account: mt5,
+                        accountId: acc._id.toString(),
+                        userId: acc.user.toString(),
+                        issue: 'Linked user not found in database'
+                    });
                     continue;
                 }
 
@@ -165,6 +189,16 @@ const DEFAULT_WITHDRAWAL = {
                         }
                     } catch (saveErr) {
                         saveErrors++;
+                        saveErrorRecords.push({
+                            mt5Account: mt5,
+                            accountId: acc._id.toString(),
+                            userId: acc.user?.toString() || 'N/A',
+                            deal: t?.Deal ?? 'N/A',
+                            profit: t?.Profit ?? 'N/A',
+                            transactionType: (Number(t?.Profit ?? 0) > 0) ? 'Deposit' : 'Withdrawal',
+                            error: saveErr.message,
+                            errorDetails: saveErr.stack
+                        });
                         console.error(`❌ Save error for MT5 ${mt5} (Deal: ${t?.Deal ?? 'N/A'}):
   Error: ${saveErr.message}
   Stack: ${saveErr.stack}`);
@@ -172,6 +206,14 @@ const DEFAULT_WITHDRAWAL = {
                 }
             } catch (apiErr) {
                 apiErrors++;
+                apiErrorRecords.push({
+                    mt5Account: mt5,
+                    accountId: acc._id.toString(),
+                    userId: acc.user?.toString() || 'N/A',
+                    url: url,
+                    error: apiErr.message,
+                    errorDetails: apiErr.stack
+                });
                 console.error(`❌ API error for MT5 ${mt5}:
   URL: ${url}
   Error: ${apiErr.message}
@@ -187,6 +229,47 @@ const DEFAULT_WITHDRAWAL = {
         console.log(`• Skipped zero-profit rows: ${skippedZero}`);
         console.log(`• API errors: ${apiErrors}`);
         console.log(`• Save errors: ${saveErrors}`);
+
+        // Display and save problematic records
+        if (problematicRecords.length > 0) {
+            console.log('\n⚠️ Problematic Records (Missing Users):');
+            console.log(JSON.stringify(problematicRecords, null, 2));
+        }
+
+        if (apiErrorRecords.length > 0) {
+            console.log('\n❌ API Error Records:');
+            console.log(JSON.stringify(apiErrorRecords, null, 2));
+        }
+
+        if (saveErrorRecords.length > 0) {
+            console.log('\n❌ Save Error Records:');
+            console.log(JSON.stringify(saveErrorRecords, null, 2));
+        }
+
+        // Save all errors to file if any exist
+        if (problematicRecords.length > 0 || apiErrorRecords.length > 0 || saveErrorRecords.length > 0) {
+            const timestamp = new Date().toISOString().replace(/:/g, '-').split('.')[0];
+            const filename = `transaction-errors-${timestamp}.json`;
+            const errorReport = {
+                summary: {
+                    totalAccounts,
+                    apiCalls,
+                    depositsCreated,
+                    withdrawalsCreated,
+                    skippedZero,
+                    apiErrors,
+                    saveErrors
+                },
+                problematicRecords,
+                apiErrorRecords,
+                saveErrorRecords
+            };
+            fs.writeFileSync(filename, JSON.stringify(errorReport, null, 2));
+            console.log(`\n💾 Error report saved to: ${filename}`);
+        } else {
+            console.log('\n✅ No errors or problematic records found!');
+        }
+
     } catch (err) {
         console.error('❌ Fatal error:', err.message, '\n', err.stack);
     } finally {
