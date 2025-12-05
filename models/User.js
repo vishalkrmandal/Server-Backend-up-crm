@@ -18,7 +18,10 @@ const UserSchema = new mongoose.Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please provide a valid email']
+        match: [
+            /^[A-Za-z0-9]+(\.[A-Za-z0-9]+)*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
+            'Please provide a valid email'
+        ]
     },
     role: {
         type: String,
@@ -75,13 +78,28 @@ const UserSchema = new mongoose.Schema({
     }
 });
 
-// Pre-save middleware to hash password
+// Combined pre-save middleware for email normalization and password hashing
 UserSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) return next();
-
     try {
-        const salt = await bcrypt.genSalt(12);
-        this.password = await bcrypt.hash(this.password, salt);
+        // 1. Normalize email (Gmail dot removal)
+        if (this.isModified('email')) {
+            let email = this.email.toLowerCase().trim();
+            let [user, domain] = email.split('@');
+
+            // Gmail normalization: remove dots from username
+            if (domain === 'gmail.com') {
+                user = user.replace(/\./g, '');
+            }
+
+            this.email = `${user}@${domain}`;
+        }
+
+        // 2. Hash password if modified
+        if (this.isModified('password')) {
+            const salt = await bcrypt.genSalt(12);
+            this.password = await bcrypt.hash(this.password, salt);
+        }
+
         next();
     } catch (error) {
         next(error);
@@ -102,7 +120,7 @@ UserSchema.methods.generateEmailVerificationToken = function () {
         .update(verificationToken)
         .digest('hex');
 
-    this.emailVerificationExpires = Date.now() + 24 * 60 * 60 * 1000;
+    this.emailVerificationExpires = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
 
     return verificationToken;
 };
@@ -115,7 +133,8 @@ UserSchema.methods.generatePasswordResetToken = function () {
         .createHash('sha256')
         .update(resetToken)
         .digest('hex');
-    this.passwordResetExpires = Date.now() + 10 * 60 * 1000;
+
+    this.passwordResetExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
 
     return resetToken;
 };
