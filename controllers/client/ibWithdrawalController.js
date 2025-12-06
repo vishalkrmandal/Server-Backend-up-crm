@@ -16,7 +16,7 @@ exports.getProfileDetails = async (req, res) => {
         const user = await User.findById(userId, 'firstname lastname email');
 
         if (!profile) {
-            return res.status(404).json({
+            return res.status(204).json({
                 success: false,
                 message: 'Profile not found. Please complete your profile first.'
             });
@@ -64,6 +64,25 @@ exports.requestWithdrawal = async (req, res) => {
     try {
         const userId = req.user.id;
         const { amount, withdrawalMethod, bankDetails, walletDetails } = req.body;
+
+        // Check for existing pending withdrawal
+        const existingPendingWithdrawal = await IBWithdrawal.findOne({
+            userId,
+            status: 'pending'
+        });
+
+        if (existingPendingWithdrawal) {
+            return res.status(409).json({
+                success: false,
+                message: 'You already have a pending withdrawal request. Please wait for it to be processed or cancel it before submitting a new request.',
+                existingWithdrawal: {
+                    _id: existingPendingWithdrawal._id,
+                    amount: existingPendingWithdrawal.amount,
+                    withdrawalMethod: existingPendingWithdrawal.withdrawalMethod,
+                    createdAt: existingPendingWithdrawal.createdAt
+                }
+            });
+        }
 
         // Validation
         if (!amount || amount <= 0) {

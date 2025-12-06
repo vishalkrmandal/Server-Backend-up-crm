@@ -221,15 +221,6 @@ const DEFAULT_WITHDRAWAL = {
             }
         }
 
-        console.log('\n📊 Summary');
-        console.log(`• Accounts processed: ${totalAccounts}`);
-        console.log(`• API calls made: ${apiCalls}`);
-        console.log(`• Deposits created: ${depositsCreated}`);
-        console.log(`• Withdrawals created: ${withdrawalsCreated}`);
-        console.log(`• Skipped zero-profit rows: ${skippedZero}`);
-        console.log(`• API errors: ${apiErrors}`);
-        console.log(`• Save errors: ${saveErrors}`);
-
         // Display and save problematic records
         if (problematicRecords.length > 0) {
             console.log('\n⚠️ Problematic Records (Missing Users):');
@@ -269,6 +260,16 @@ const DEFAULT_WITHDRAWAL = {
         } else {
             console.log('\n✅ No errors or problematic records found!');
         }
+
+        console.log('\n📊 Summary');
+        console.log(`• Accounts processed: ${totalAccounts}`);
+        console.log(`• API calls made: ${apiCalls}`);
+        console.log(`• Deposits created: ${depositsCreated}`);
+        console.log(`• Withdrawals created: ${withdrawalsCreated}`);
+        console.log(`• Skipped zero-profit rows: ${skippedZero}`);
+        console.log(`• API errors: ${apiErrors}`);
+        console.log(`• Save errors: ${saveErrors}`);
+
 
     } catch (err) {
         console.error('❌ Fatal error:', err.message, '\n', err.stack);
