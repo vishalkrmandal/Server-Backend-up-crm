@@ -2,6 +2,7 @@
 
 const Withdrawal = require('../../models/Withdrawal');
 const Account = require('../../models/client/Account');
+const User = require('../../models/User');
 const axios = require('axios');
 require('dotenv').config();
 
@@ -20,6 +21,16 @@ exports.createWithdrawal = async (req, res, next) => {
             withdrawalData
         } = req.body;
         console.log('Withdrawal request body:', req.body);
+
+        const user = await User.findById(req.user.id);
+
+        if (user.withdrawalDisabled) {
+            return res.status(403).json({
+                success: false,
+                message: 'Withdrawal functionality is temporarily disabled for your account. Please contact support for assistance.',
+                withdrawalDisabled: true
+            });
+        }
 
         // Add OTP verification check at the beginning
         if (!otpVerified || !withdrawalData) {

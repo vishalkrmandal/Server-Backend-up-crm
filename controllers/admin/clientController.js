@@ -42,6 +42,7 @@ exports.getAllClients = async (req, res) => {
                 isEmailVerified: user.isEmailVerified,
                 createdAt: user.createdAt,
                 status: user.status || 'activated',
+                withdrawalDisabled: user.withdrawalDisabled || false,
                 kycVerified: profile ? profile.kycVerified : false,
                 kycStatus: profile ? profile.kycStatus : 'unverified',
                 kycRejectReason: profile ? profile.kycRejectReason : null,
@@ -109,6 +110,7 @@ exports.getClientDetails = async (req, res) => {
             dateofbirth: user.dateofbirth,
             isEmailVerified: user.isEmailVerified,
             status: user.status || 'activated',
+            withdrawalDisabled: user.withdrawalDisabled || false,
             kycVerified: profile ? profile.kycVerified : false,
             kycStatus: profile ? profile.kycStatus : 'unverified',
             kycRejectReason: profile ? profile.kycRejectReason : null,
@@ -895,5 +897,51 @@ exports.exportToPdf = async (req, res) => {
             success: false,
             message: 'Error exporting clients to PDF'
         });
+    }
+};
+
+// Toggle withdrawal for specific user
+exports.toggleWithdrawal = async (req, res, next) => {
+    try {
+        const { withdrawalDisabled } = req.body;
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            { withdrawalDisabled },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: `Withdrawal ${withdrawalDisabled ? 'disabled' : 'enabled'} successfully`,
+            data: user
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Toggle withdrawal for all users
+exports.toggleWithdrawalForAll = async (req, res, next) => {
+    try {
+        const { withdrawalDisabled } = req.body;
+
+        await User.updateMany(
+            { role: 'client' },
+            { withdrawalDisabled }
+        );
+
+        res.status(200).json({
+            success: true,
+            message: `Withdrawal ${withdrawalDisabled ? 'disabled' : 'enabled'} for all users`
+        });
+    } catch (error) {
+        next(error);
     }
 };

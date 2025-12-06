@@ -12,7 +12,9 @@ const {
     activateClient,
     exportToExcel,
     exportToPdf,
-    getUserAccounts
+    getUserAccounts,
+    toggleWithdrawal,
+    toggleWithdrawalForAll
 } = require('../../controllers/admin/clientController');
 
 // Protected routes
@@ -23,14 +25,30 @@ console.log('Client Routes Loaded');
 router.use(authorize('client', 'admin', 'superadmin'));
 console.log('Authorized Roles: client, admin, superadmin');
 
-// Get all clients
+// ==========================================
+// SPECIFIC LITERAL ROUTES (NO PARAMETERS) - MUST BE FIRST
+// ==========================================
+
+// Get all clients (root route)
 router.get('/', getAllClients);
 
-// Get single client
-router.get('/:id', getClientDetails);
+// Toggle withdrawal for all users
+router.put('/toggle-withdrawal-all', toggleWithdrawalForAll);
 
-// Update client
-router.put('/:id', updateClient);
+// Export data
+router.get('/export/excel', exportToExcel);
+router.get('/export/pdf', exportToPdf);
+
+// ==========================================
+// LITERAL PATHS WITH PARAMETERS
+// ==========================================
+
+// Get accounts for a specific user
+router.get('/users/:userId/accounts', getUserAccounts);
+
+// ==========================================
+// PARAMETERIZED ROUTES WITH ADDITIONAL SEGMENTS
+// ==========================================
 
 // Password management
 router.put('/:id/update-password', updateClientPassword);
@@ -40,11 +58,17 @@ router.get('/:id/password', getClientPassword);
 router.put('/:id/suspend', suspendClient);
 router.put('/:id/activate', activateClient);
 
-// Export data
-router.get('/export/excel', exportToExcel);
-router.get('/export/pdf', exportToPdf);
+// Toggle withdrawal ability for single user
+router.put('/:id/toggle-withdrawal', toggleWithdrawal);
 
-// Get accounts for a specific user
-router.get('/users/:userId/accounts', protect, authorize('client', 'admin'), getUserAccounts);
+// ==========================================
+// GENERIC PARAMETERIZED ROUTES - MUST BE LAST
+// ==========================================
+
+// Get single client
+router.get('/:id', getClientDetails);
+
+// Update client
+router.put('/:id', updateClient);
 
 module.exports = router;

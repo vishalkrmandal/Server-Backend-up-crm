@@ -55,6 +55,10 @@ const UserSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    withdrawalDisabled: {
+        type: Boolean,
+        default: false
+    },
     status: {
         type: String,
         enum: ['activated', 'suspended'],
