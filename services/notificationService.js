@@ -248,6 +248,11 @@ class NotificationService {
                         <div class="notification-badge">${type.replace('_', ' ').toUpperCase()}</div>
                         <h2>Hi ${userName}!</h2>
                         ${content}
+                        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 5px;">
+                            <p style="margin: 0; color: #856404; font-size: 13px; line-height: 1.6;">
+                                <strong>⚠️ Disclaimer:</strong> Trading in global financial markets offers great opportunities but also involves certain risks. Since markets can be unpredictable, outcomes may vary for each individual. We encourage you to trade responsibly, plan carefully, and seek professional guidance whenever needed. Remember, before acting read risk disclosure and privacy policy before making a decision.
+                            </p>
+                        </div>
                         <div class="footer">
                             <p>This is an automated notification from ${config.SITE_NAME} CRM.</p>
                             <p>If you have any questions, please contact our support team.</p>
