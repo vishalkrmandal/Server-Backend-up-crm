@@ -16,10 +16,8 @@ exports.getProfileDetails = async (req, res) => {
         const user = await User.findById(userId, 'firstname lastname email');
 
         if (!profile) {
-            return res.status(204).json({
-                success: false,
-                message: 'Profile not found. Please complete your profile first.'
-            });
+            console.warn(`Profile not found for user: ${userId}`);
+            // Don't return here, just set a warning flag
         }
 
         // Get IB configuration to check balance
@@ -38,14 +36,16 @@ exports.getProfileDetails = async (req, res) => {
                 lastname: user.lastname,
                 email: user.email
             },
-            bankDetails: profile.bankDetails || {},
-            walletDetails: profile.walletDetails || {},
-            availableBalance: ibConfig.IBbalance || 0
+            bankDetails: profile?.bankDetails || {},
+            walletDetails: profile?.walletDetails || {},
+            availableBalance: ibConfig.IBbalance || 0,
+            profileIncomplete: !profile // Add flag to indicate profile is missing
         };
 
         res.status(200).json({
             success: true,
-            profile: profileData
+            profile: profileData,
+            ...((!profile) && { warning: 'Profile not found. Please complete your profile to enable withdrawals.' })
         });
 
     } catch (error) {
