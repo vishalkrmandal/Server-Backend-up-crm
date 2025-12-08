@@ -17,6 +17,16 @@ const generateOTP = () => {
 exports.sendWithdrawalOTP = async (req, res, next) => {
     try {
         const { accountId, amount, paymentMethod, bankDetails, eWalletDetails } = req.body;
+        const user = await User.findById(req.user.id);
+
+        // Check if withdrawal is disabled
+        if (user.withdrawalDisabled) {
+            return res.status(403).json({
+                success: false,
+                message: 'Withdrawal functionality is temporarily disabled for your account',
+                withdrawalDisabled: true
+            });
+        }
 
         // Get account details
         const account = await Account.findOne({
@@ -44,8 +54,6 @@ exports.sendWithdrawalOTP = async (req, res, next) => {
             attempts: 0
         });
 
-        // Get user details
-        const user = await User.findById(req.user.id);
 
         // Send OTP email
         const emailTemplate = `
