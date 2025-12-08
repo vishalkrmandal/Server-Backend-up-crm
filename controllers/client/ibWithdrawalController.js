@@ -16,10 +16,8 @@ exports.getProfileDetails = async (req, res) => {
         const user = await User.findById(userId, 'firstname lastname email');
 
         if (!profile) {
-            return res.status(404).json({
-                success: false,
-                message: 'Profile not found. Please complete your profile first.'
-            });
+            console.warn(`Profile not found for user: ${userId}`);
+            // Don't return here, just set a warning flag
         }
 
         // Get IB configuration to check balance
@@ -38,14 +36,16 @@ exports.getProfileDetails = async (req, res) => {
                 lastname: user.lastname,
                 email: user.email
             },
-            bankDetails: profile.bankDetails || {},
-            walletDetails: profile.walletDetails || {},
-            availableBalance: ibConfig.IBbalance || 0
+            bankDetails: profile?.bankDetails || {},
+            walletDetails: profile?.walletDetails || {},
+            availableBalance: ibConfig.IBbalance || 0,
+            profileIncomplete: !profile // Add flag to indicate profile is missing
         };
 
         res.status(200).json({
             success: true,
-            profile: profileData
+            profile: profileData,
+            ...((!profile) && { warning: 'Profile not found. Please complete your profile to enable withdrawals.' })
         });
 
     } catch (error) {
@@ -64,6 +64,27 @@ exports.requestWithdrawal = async (req, res) => {
     try {
         const userId = req.user.id;
         const { amount, withdrawalMethod, bankDetails, walletDetails } = req.body;
+
+
+        // Check for existing pending withdrawal
+        const existingPendingWithdrawal = await IBWithdrawal.findOne({
+            userId,
+            status: 'pending'
+        });
+
+        if (existingPendingWithdrawal) {
+            return res.status(409).json({
+                success: false,
+                message: 'You already have a pending withdrawal request. Please wait for it to be processed or cancel it before submitting a new request.',
+                existingWithdrawal: {
+                    _id: existingPendingWithdrawal._id,
+                    amount: existingPendingWithdrawal.amount,
+                    withdrawalMethod: existingPendingWithdrawal.withdrawalMethod,
+                    createdAt: existingPendingWithdrawal.createdAt
+                }
+            });
+        }
+
 
         // Validation
         if (!amount || amount <= 0) {
