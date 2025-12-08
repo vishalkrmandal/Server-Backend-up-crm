@@ -47,6 +47,7 @@ const copyTradeRoutes = require('./routes/copyTradeRoutes');
 const copyRatingRoutes = require('./routes/copyRatingRoutes');
 const copyCopierRoutes = require('./routes/copyCopierRoutes');
 const otpRoutes = require('./routes/client/otpRoutes');
+const principalLockRoutes = require('./routes/admin/principalLockRoutes');
 
 
 const sessionRoutes = require('./routes/sessionRoutes');
@@ -179,6 +180,7 @@ app.use('/api/admin/transactions', adminTransactionRoutes);
 app.use('/api/ib-configurations', ibConfigurationRoutes);
 app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/admin/ib-withdrawals', adminIBWithdrawalRoutes);
+app.use('/api/admin/principal-lock', principalLockRoutes);
 
 
 // Client Routes

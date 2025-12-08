@@ -8,7 +8,8 @@ const {
     getAccounts,
     getAccount,
     updateAccountPasswords,
-    getUserAccountsForCopy
+    getUserAccountsForCopy,
+    getAccountWithdrawalInfo
 } = require('../controllers/client/accountController');
 
 router.post('/create', protect, authorize('client'), createAccount);
@@ -17,5 +18,7 @@ router.get('/:accountId/refresh', protect, getAccount);
 // Add this line after your existing routes
 router.put('/:accountId/passwords', protect, authorize('client'), updateAccountPasswords);
 router.get('/copy-accounts', protect, getUserAccountsForCopy);
+router.get('/:accountId/withdrawal-info', protect, getAccountWithdrawalInfo);
+
 
 module.exports = router;

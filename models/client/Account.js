@@ -55,7 +55,11 @@ const AccountSchema = new mongoose.Schema({
     managerIndex: {
         type: String,
         default: '2'
-    }
+    },
+    principalLocked: {
+        type: Boolean,
+        default: false  // By default, principal is not locked
+    },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Account', AccountSchema);

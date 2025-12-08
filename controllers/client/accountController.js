@@ -1,6 +1,7 @@
 const Account = require('../../models/client/Account');
 const User = require('../../models/User');
 const Group = require('../../models/Group');
+const Deposit = require('../../models/Deposit');
 const axios = require('axios');
 require('dotenv').config();
 
@@ -363,6 +364,66 @@ exports.getUserAccountsForCopy = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Internal server error'
+        });
+    }
+};
+
+
+// @desc    Get account withdrawal info (balance, deposits, withdrawable amount)
+// @route   GET /api/accounts/:accountId/withdrawal-info
+// @access  Private (Client)
+exports.getAccountWithdrawalInfo = async (req, res) => {
+    try {
+        const account = await Account.findOne({
+            _id: req.params.accountId,
+            user: req.user.id  // Ensures user can only access their own accounts
+        });
+
+        if (!account) {
+            return res.status(404).json({
+                success: false,
+                message: 'Account not found'
+            });
+        }
+
+        // Calculate total approved deposits for this account
+        const deposits = await Deposit.aggregate([
+            {
+                $match: {
+                    account: account._id,
+                    status: 'Approved'
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalDeposits: { $sum: '$amount' }
+                }
+            }
+        ]);
+
+        const totalDeposits = deposits.length > 0 ? deposits[0].totalDeposits : 0;
+
+        // Calculate withdrawable balance based on principal lock status
+        const withdrawableBalance = account.principalLocked
+            ? Math.max(0, account.balance - totalDeposits)
+            : account.balance;
+
+        res.status(200).json({
+            success: true,
+            data: {
+                ...account.toObject(),
+                totalDeposits,
+                withdrawableBalance,
+                isPrincipalLocked: account.principalLocked
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching account withdrawal info:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching account info',
+            error: error.message
         });
     }
 };

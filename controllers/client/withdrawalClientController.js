@@ -2,6 +2,7 @@
 
 const Withdrawal = require('../../models/Withdrawal');
 const Account = require('../../models/client/Account');
+const Deposit = require('../../models/Deposit');
 const User = require('../../models/User');
 const axios = require('axios');
 require('dotenv').config();
@@ -72,11 +73,39 @@ exports.createWithdrawal = async (req, res, next) => {
             });
         }
 
-        // Check if amount is less than or equal to account balance
-        if (amount > account.balance) {
+        // Get total approved deposits for this account
+        const deposits = await Deposit.aggregate([
+            {
+                $match: {
+                    account: account._id,
+                    status: 'Approved'
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalDeposits: { $sum: '$amount' }
+                }
+            }
+        ]);
+
+        const totalDeposits = deposits.length > 0 ? deposits[0].totalDeposits : 0;
+
+        // Calculate withdrawable balance
+        const withdrawableBalance = account.principalLocked
+            ? Math.max(0, account.balance - totalDeposits)
+            : account.balance;
+
+        // Check if amount is within withdrawable limit
+        if (amount > withdrawableBalance) {
             return res.status(400).json({
                 success: false,
-                message: 'Withdrawal amount exceeds available balance'
+                message: account.principalLocked
+                    ? 'Withdrawal amount exceeds withdrawable balance. Principal amount is locked.'
+                    : 'Withdrawal amount exceeds available balance',
+                withdrawableBalance,
+                totalDeposits,
+                balance: account.balance
             });
         }
 
