@@ -11,12 +11,13 @@ const config = require('./config/config');
 const setupWebSocket = require('./utils/socketServer');
 const cron = require('node-cron');
 
-
+//cron jobs
 // Import the trade sync service
 const tradeSyncService = require('./services/tradeSyncService');
-
 // Import the account sync service
 const accountSyncService = require('./services/accountSyncService');
+// Import the account report cron job 
+require('./cron/accountReportCron');
 
 
 // Import routes
