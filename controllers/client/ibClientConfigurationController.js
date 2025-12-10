@@ -618,7 +618,8 @@ exports.getAvailableTiers = async (req, res) => {
 
             return {
                 tier,
-                hasData: hasPartnersInTier && isEligible, // Only true when both conditions are met
+                hasData: hasPartnersInTier,
+                //  && isEligible, // Only true when both conditions are met
                 config: config || null
             };
         });
