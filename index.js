@@ -17,7 +17,7 @@ const tradeSyncService = require('./services/tradeSyncService');
 // Import the account sync service
 const accountSyncService = require('./services/accountSyncService');
 // Import the account report cron job 
-require('./cron/accountReportCron');
+// require('./cron/accountReportCron');
 
 
 // Import routes
@@ -60,6 +60,7 @@ const adminLinkRoutes = require('./routes/admin/linkRoutes');
 const adminBannerRoutes = require('./routes/admin/bannerRoutes');
 const clientPlatformRoutes = require('./routes/client/platformRoutes');
 const clientBannerRoutes = require('./routes/client/bannerRoutes');
+const kycRoutes = require('./routes/admin/kycRoutes');
 
 
 const sessionRoutes = require('./routes/sessionRoutes');
@@ -225,6 +226,7 @@ app.use('/api/admin/botx', adminBotxRoutes);
 app.use('/api/admin/platform-links', adminLinkRoutes);
 app.use('/api/admin/banners', adminBannerRoutes);
 app.use('/api/admin/mail', adminMailRoutes);
+app.use('/api/admin/kyc', kycRoutes);
 
 
 // Client Routes
