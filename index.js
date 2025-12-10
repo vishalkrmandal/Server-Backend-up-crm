@@ -19,6 +19,8 @@ const tradeSyncService = require('./services/tradeSyncService');
 const accountSyncService = require('./services/accountSyncService');
 
 
+
+
 // Import routes
 const authRoutes = require('./routes/authRoutes');
 const leverageRoutes = require('./routes/leverageRoutes');
@@ -52,7 +54,11 @@ const copyCopierRoutes = require('./routes/copyCopierRoutes');
 const otpRoutes = require('./routes/client/otpRoutes');
 const clientBotxRoutes = require('./routes/client/clientBotxRoutes');
 const adminBotxRoutes = require('./routes/admin/adminBotxRoutes');
+
 const principalLockRoutes = require('./routes/admin/principalLockRoutes');
+
+const kycRoutes = require('./routes/admin/kycRoutes');
+
 
 
 const sessionRoutes = require('./routes/sessionRoutes');
@@ -204,6 +210,7 @@ app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/admin/ib-withdrawals', adminIBWithdrawalRoutes);
 app.use('/api/admin/botx', adminBotxRoutes);
 app.use('/api/admin/principal-lock', principalLockRoutes);
+app.use('/api/admin/kyc', kycRoutes);
 
 
 // Client Routes
