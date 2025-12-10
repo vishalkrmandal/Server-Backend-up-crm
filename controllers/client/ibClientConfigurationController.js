@@ -572,8 +572,10 @@ exports.getAvailableTiers = async (req, res) => {
         // Get all partners to determine which tiers have data
         const allPartners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
 
+        // console.log('All downline partners:', allPartners);
         // Get unique levels from partners
         const availableLevels = [...new Set(allPartners.map(p => p.level))].sort((a, b) => a - b);
+        // console.log('Available levels from partners:', availableLevels);
 
         // ✅ START: ADD THIS BLOCK HERE
         // Get Tier 1 partners for eligibility calculation
@@ -595,8 +597,11 @@ exports.getAvailableTiers = async (req, res) => {
         }
 
         // Get max level from admin configuration
-        const maxConfig = await IBConfiguration.findOne().sort({ level: -1 });
-        const maxTier = maxConfig ? maxConfig.level - 1 : 7;
+        // const maxConfig = await IBConfiguration.findOne().sort({ level: -1 });
+        // const maxTier = maxConfig ? maxConfig.level - 1 : 10;
+
+        // Fixed to always show exactly 10 tiers
+        const maxTier = 10;
 
         // Create tier array from 1 to maxTier
         const allTiers = Array.from({ length: maxTier }, (_, i) => i + 1);
