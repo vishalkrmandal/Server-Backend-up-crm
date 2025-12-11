@@ -489,7 +489,7 @@ exports.getUserAccounts = async (req, res) => {
                                     { new: true }
                                 );
 
-                                console.log(`Account updated successfully:`, updatedAccount);
+                                // console.log(`Account updated successfully:`, updatedAccount);
                                 return updatedAccount;
                             } else {
                                 console.log(`No account mapping found for MT5Account: ${mt5Account}`);
