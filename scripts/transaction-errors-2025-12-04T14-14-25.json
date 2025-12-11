@@ -1,0 +1,1650 @@
+{
+  "summary": {
+    "totalAccounts": 636,
+    "apiCalls": 636,
+    "depositsCreated": 6512,
+    "withdrawalsCreated": 1791,
+    "skippedZero": 6,
+    "apiErrors": 230,
+    "saveErrors": 0
+  },
+  "problematicRecords": [],
+  "apiErrorRecords": [
+    {
+      "mt5Account": "120079",
+      "accountId": "69317e72e3f2526759363da2",
+      "userId": "69317e71e3f2526759363d9f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120081",
+      "accountId": "69317e72e3f2526759363da5",
+      "userId": "69317e71e3f2526759363d9f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120083",
+      "accountId": "69317e72e3f2526759363dab",
+      "userId": "69317e71e3f2526759363d9f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120084",
+      "accountId": "69317e72e3f2526759363db1",
+      "userId": "69317e72e3f2526759363dae",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120085",
+      "accountId": "69317e72e3f2526759363db4",
+      "userId": "69317e72e3f2526759363dae",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120098",
+      "accountId": "69317e73e3f2526759363dba",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "8777887",
+      "accountId": "69317e75e3f2526759363dd8",
+      "userId": "69317e75e3f2526759363dd5",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "45577548",
+      "accountId": "69317e76e3f2526759363dde",
+      "userId": "69317e75e3f2526759363ddb",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691067772",
+      "accountId": "69317e77e3f2526759363dea",
+      "userId": "69317e76e3f2526759363de7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691878525",
+      "accountId": "69317e78e3f2526759363df6",
+      "userId": "69317e77e3f2526759363df3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691898455",
+      "accountId": "69317e78e3f2526759363dfc",
+      "userId": "69317e78e3f2526759363df9",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691173",
+      "accountId": "69317e8de3f2526759363f0b",
+      "userId": "69317e8de3f2526759363f08",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691173&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691003347",
+      "accountId": "69317e95e3f2526759363f65",
+      "userId": "69317e94e3f2526759363f62",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691003347&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691011071",
+      "accountId": "69317e96e3f2526759363f71",
+      "userId": "69317e95e3f2526759363f6e",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691011071&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691016500",
+      "accountId": "69317e97e3f2526759363f7d",
+      "userId": "69317e96e3f2526759363f7a",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691016500&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691034508",
+      "accountId": "69317e99e3f2526759363f9b",
+      "userId": "69317e99e3f2526759363f98",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691034508&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691041813",
+      "accountId": "69317e9ae3f2526759363fa7",
+      "userId": "69317e9ae3f2526759363fa4",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691057400",
+      "accountId": "69317e9be3f2526759363fb3",
+      "userId": "69317e9be3f2526759363fb0",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691098289",
+      "accountId": "69317e9ee3f2526759363fd7",
+      "userId": "69317e9de3f2526759363fd4",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691107045",
+      "accountId": "69317ea0e3f2526759363ff5",
+      "userId": "69317ea0e3f2526759363ff2",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691126177",
+      "accountId": "69317ea1e3f2526759363ffb",
+      "userId": "69317ea0e3f2526759363ff8",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691126177&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691129311",
+      "accountId": "69317ea2e3f2526759364007",
+      "userId": "69317ea1e3f2526759364004",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691129311&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691138086",
+      "accountId": "69317ea3e3f2526759364017",
+      "userId": "69317ea2e3f2526759364014",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691138086&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691139090",
+      "accountId": "69317ea3e3f252675936401b",
+      "userId": "69317e77e3f2526759363df3",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691139090&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691140003",
+      "accountId": "69317ea4e3f2526759364021",
+      "userId": "69317ea3e3f252675936401e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691145100",
+      "accountId": "69317ea5e3f2526759364033",
+      "userId": "69317ea5e3f2526759364030",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691146377",
+      "accountId": "69317ea5e3f2526759364039",
+      "userId": "69317ea5e3f2526759364036",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691155967",
+      "accountId": "69317ea8e3f252675936405e",
+      "userId": "69317ea7e3f252675936405b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691228131",
+      "accountId": "69317eb0e3f25267593640c2",
+      "userId": "69317eafe3f25267593640bf",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691233593",
+      "accountId": "69317eb1e3f25267593640da",
+      "userId": "69317eb1e3f25267593640d7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691271395",
+      "accountId": "69317eb5e3f252675936411b",
+      "userId": "69317eb5e3f2526759364118",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691292156",
+      "accountId": "69317eb8e3f252675936413f",
+      "userId": "69317eb8e3f252675936413c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691295290",
+      "accountId": "69317eb9e3f252675936414d",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691331498",
+      "accountId": "69317ebce3f252675936417b",
+      "userId": "69317ebbe3f2526759364178",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691333374",
+      "accountId": "69317ebde3f2526759364187",
+      "userId": "69317ebce3f2526759364184",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691384990",
+      "accountId": "69317ec2e3f25267593641cc",
+      "userId": "69317ec2e3f25267593641c9",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691387363",
+      "accountId": "69317ec2e3f25267593641d0",
+      "userId": "69317eb8e3f252675936413c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691416058",
+      "accountId": "69317ec4e3f25267593641f2",
+      "userId": "69317ec4e3f25267593641ef",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691434850",
+      "accountId": "69317ec7e3f2526759364222",
+      "userId": "69317ec7e3f252675936421f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691437634",
+      "accountId": "69317ec8e3f252675936422e",
+      "userId": "69317ec8e3f252675936422b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691459028",
+      "accountId": "69317ecbe3f2526759364255",
+      "userId": "69317ecae3f2526759364252",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691463418",
+      "accountId": "69317ecce3f2526759364261",
+      "userId": "69317ecbe3f252675936425e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691477716",
+      "accountId": "69317ecde3f2526759364273",
+      "userId": "69317ecce3f2526759364270",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691510948",
+      "accountId": "69317ecfe3f2526759364297",
+      "userId": "69317ec6e3f2526759364219",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691532996",
+      "accountId": "69317ed1e3f25267593642b0",
+      "userId": "69317e8ae3f2526759363ede",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691541734",
+      "accountId": "69317ed1e3f25267593642b3",
+      "userId": "69317eabe3f2526759364085",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691543020",
+      "accountId": "69317ed1e3f25267593642b6",
+      "userId": "69317eabe3f2526759364085",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691543105",
+      "accountId": "69317ed1e3f25267593642bc",
+      "userId": "69317ed1e3f25267593642b9",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691590861",
+      "accountId": "69317ed6e3f25267593642fe",
+      "userId": "69317ed6e3f25267593642fb",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691608127",
+      "accountId": "69317ed8e3f2526759364310",
+      "userId": "69317ed7e3f252675936430d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691649773",
+      "accountId": "69317edce3f2526759364356",
+      "userId": "69317ea8e3f2526759364067",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691660861",
+      "accountId": "69317edee3f252675936436b",
+      "userId": "69317edde3f2526759364368",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691709320",
+      "accountId": "69317edfe3f2526759364389",
+      "userId": "69317edfe3f2526759364386",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691737710",
+      "accountId": "69317ee3e3f25267593643c3",
+      "userId": "69317ee3e3f25267593643c0",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691740138",
+      "accountId": "69317ee4e3f25267593643cf",
+      "userId": "69317ee3e3f25267593643cc",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691756996",
+      "accountId": "69317ee5e3f25267593643e4",
+      "userId": "69317edae3f2526759364338",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691775302",
+      "accountId": "69317ee7e3f25267593643f6",
+      "userId": "69317ee6e3f25267593643f3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691790812",
+      "accountId": "69317ee8e3f252675936440e",
+      "userId": "69317ee8e3f252675936440b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691791339",
+      "accountId": "69317ee9e3f2526759364414",
+      "userId": "69317ee8e3f2526759364411",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691803022",
+      "accountId": "69317eeae3f2526759364420",
+      "userId": "69317ee9e3f252675936441d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691828862",
+      "accountId": "69317eece3f2526759364440",
+      "userId": "69317eebe3f252675936443d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691857999",
+      "accountId": "69317eeee3f2526759364460",
+      "userId": "69317eede3f252675936445d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691875194",
+      "accountId": "69317eefe3f252675936447b",
+      "userId": "69317ecce3f2526759364264",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691915135",
+      "accountId": "69317ef3e3f25267593644ae",
+      "userId": "69317ef3e3f25267593644ab",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691942395",
+      "accountId": "69317ef5e3f25267593644c9",
+      "userId": "69317ef5e3f25267593644c6",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691943443",
+      "accountId": "69317ef5e3f25267593644cc",
+      "userId": "69317eace3f252675936408b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691979559",
+      "accountId": "69317ef9e3f25267593644fe",
+      "userId": "69317ef8e3f25267593644fb",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691983410",
+      "accountId": "69317ef9e3f2526759364504",
+      "userId": "69317ec6e3f2526759364219",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120096",
+      "accountId": "69317efae3f2526759364516",
+      "userId": "69317e73e3f2526759363dbd",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "369112",
+      "accountId": "69317efbe3f2526759364528",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691214",
+      "accountId": "69317efbe3f252675936452e",
+      "userId": "69317efbe3f252675936452b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691034012",
+      "accountId": "69317efbe3f2526759364531",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691073398",
+      "accountId": "69317efbe3f252675936453a",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691095737",
+      "accountId": "69317efce3f2526759364540",
+      "userId": "69317efbe3f252675936453d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691153877",
+      "accountId": "69317efce3f252675936454d",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691170527",
+      "accountId": "69317efde3f2526759364553",
+      "userId": "69317efce3f2526759364550",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691290192",
+      "accountId": "69317efde3f2526759364567",
+      "userId": "69317ef9e3f2526759364510",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691311754",
+      "accountId": "69317efde3f252675936456a",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691362990",
+      "accountId": "69317efee3f2526759364570",
+      "userId": "69317efde3f252675936456d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691414945",
+      "accountId": "69317efee3f252675936457a",
+      "userId": "69317e77e3f2526759363df3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691427750",
+      "accountId": "69317efee3f252675936457d",
+      "userId": "69317efbe3f252675936453d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691578059",
+      "accountId": "69317f00e3f252675936458f",
+      "userId": "69317effe3f252675936458c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691640335",
+      "accountId": "69317f01e3f252675936459e",
+      "userId": "69317f00e3f252675936459b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691643159",
+      "accountId": "69317f01e3f25267593645a2",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691646523",
+      "accountId": "69317f01e3f25267593645a8",
+      "userId": "69317f01e3f25267593645a5",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691765970",
+      "accountId": "69317f02e3f25267593645bf",
+      "userId": "69317f02e3f25267593645bc",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691766042",
+      "accountId": "69317f02e3f25267593645c3",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691817483",
+      "accountId": "69317f02e3f25267593645c6",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691869444",
+      "accountId": "69317f03e3f25267593645d2",
+      "userId": "69317f03e3f25267593645cf",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691974564",
+      "accountId": "69317f05e3f25267593645ea",
+      "userId": "69317f05e3f25267593645e7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691993774",
+      "accountId": "69317f05e3f25267593645ee",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120080",
+      "accountId": "69317f05e3f25267593645f1",
+      "userId": "69317e71e3f2526759363d9f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120094",
+      "accountId": "69317f05e3f25267593645f7",
+      "userId": "69317e73e3f2526759363dc3",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=120094&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "120095",
+      "accountId": "69317f05e3f25267593645fa",
+      "userId": "69317e73e3f2526759363dc3",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=120095&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 404",
+      "errorDetails": "AxiosError: Request failed with status code 404\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "120104",
+      "accountId": "69317f06e3f2526759364600",
+      "userId": "69317f05e3f25267593645fd",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=120104&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "120105",
+      "accountId": "69317f06e3f2526759364603",
+      "userId": "69317e73e3f2526759363dbd",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=120105&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691119",
+      "accountId": "69317f06e3f2526759364609",
+      "userId": "69317f06e3f2526759364606",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691164",
+      "accountId": "69317f07e3f252675936461a",
+      "userId": "69317ec7e3f2526759364225",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691164&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691221",
+      "accountId": "69317f07e3f252675936461d",
+      "userId": "69317e90e3f2526759363f2c",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691221&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691022058",
+      "accountId": "69317f07e3f2526759364621",
+      "userId": "69317e8ae3f2526759363ee4",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691022058&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 404",
+      "errorDetails": "AxiosError: Request failed with status code 404\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691105803",
+      "accountId": "69317f07e3f2526759364625",
+      "userId": "69317e93e3f2526759363f50",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691105803&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 404",
+      "errorDetails": "AxiosError: Request failed with status code 404\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691113844",
+      "accountId": "69317f07e3f2526759364629",
+      "userId": "69317f02e3f25267593645c9",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691113844&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 404",
+      "errorDetails": "AxiosError: Request failed with status code 404\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691309021",
+      "accountId": "69317f07e3f252675936462f",
+      "userId": "69317f07e3f252675936462c",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691309021&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691313809",
+      "accountId": "69317f08e3f2526759364635",
+      "userId": "69317f07e3f2526759364632",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691438118",
+      "accountId": "69317f08e3f252675936463c",
+      "userId": "69317e8be3f2526759363eea",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691482125",
+      "accountId": "69317f08e3f252675936463f",
+      "userId": "69317e9fe3f2526759363fec",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691488595",
+      "accountId": "69317f08e3f2526759364645",
+      "userId": "69317f08e3f2526759364642",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691492716",
+      "accountId": "69317f09e3f252675936464b",
+      "userId": "69317f08e3f2526759364648",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691505720",
+      "accountId": "69317f09e3f2526759364651",
+      "userId": "69317f09e3f252675936464e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691553067",
+      "accountId": "69317f09e3f2526759364654",
+      "userId": "69317ea0e3f2526759363ff2",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691558090",
+      "accountId": "69317f0ae3f252675936465a",
+      "userId": "69317f09e3f2526759364657",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691703053",
+      "accountId": "69317f0ae3f252675936465d",
+      "userId": "69317ec9e3f2526759364240",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691759191",
+      "accountId": "69317f0ae3f252675936466a",
+      "userId": "69317f0ae3f2526759364667",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691784961",
+      "accountId": "69317f0be3f2526759364670",
+      "userId": "69317f0ae3f252675936466d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691817983",
+      "accountId": "69317f0be3f2526759364679",
+      "userId": "69317f0be3f2526759364676",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691120870",
+      "accountId": "69317f0be3f2526759364684",
+      "userId": "69317ed9e3f2526759364332",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691273128",
+      "accountId": "69317f0be3f252675936468d",
+      "userId": "69317f0be3f252675936468a",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691664020",
+      "accountId": "69317f0ce3f25267593646b3",
+      "userId": "69317ee3e3f25267593643c6",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691664020&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691699030",
+      "accountId": "69317f0de3f25267593646b9",
+      "userId": "69317f0ce3f25267593646b6",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691699030&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 404",
+      "errorDetails": "AxiosError: Request failed with status code 404\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691704188",
+      "accountId": "69317f0de3f25267593646bc",
+      "userId": "69317ed9e3f2526759364332",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691704188&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 404",
+      "errorDetails": "AxiosError: Request failed with status code 404\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691705413",
+      "accountId": "69317f0de3f25267593646bf",
+      "userId": "69317f01e3f25267593645a5",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691705413&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691769809",
+      "accountId": "69317f0de3f25267593646c2",
+      "userId": "69317ecde3f252675936427f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691794730",
+      "accountId": "69317f0de3f25267593646cc",
+      "userId": "69317f0de3f25267593646c9",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691794730&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691029742",
+      "accountId": "69317f0ee3f25267593646da",
+      "userId": "69317f0de3f25267593646d7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691530598",
+      "accountId": "69317f0fe3f25267593646e6",
+      "userId": "69317f0ee3f25267593646e3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120102",
+      "accountId": "69317f0fe3f25267593646f3",
+      "userId": "69317e72e3f2526759363db7",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691121",
+      "accountId": "69317f10e3f2526759364710",
+      "userId": "69317f10e3f252675936470d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691181",
+      "accountId": "69317f15e3f252675936474a",
+      "userId": "69317f14e3f2526759364747",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691210",
+      "accountId": "69317f18e3f2526759364777",
+      "userId": "69317f18e3f2526759364774",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691009559",
+      "accountId": "69317f19e3f2526759364780",
+      "userId": "69317f18e3f252675936477d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691011018",
+      "accountId": "69317f19e3f2526759364786",
+      "userId": "69317f19e3f2526759364783",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691018896",
+      "accountId": "69317f19e3f252675936478c",
+      "userId": "69317f19e3f2526759364789",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691045096",
+      "accountId": "69317f1ae3f2526759364792",
+      "userId": "69317f1ae3f252675936478f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691047864",
+      "accountId": "69317f1ae3f2526759364798",
+      "userId": "69317f1ae3f2526759364795",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691048001",
+      "accountId": "69317f1be3f252675936479e",
+      "userId": "69317f1ae3f252675936479b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691048401",
+      "accountId": "69317f1be3f25267593647a1",
+      "userId": "69317e95e3f2526759363f6e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691053925",
+      "accountId": "69317f1be3f25267593647a5",
+      "userId": "69317f06e3f252675936460c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691085748",
+      "accountId": "69317f1be3f25267593647b0",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691091054",
+      "accountId": "69317f1ce3f25267593647b6",
+      "userId": "69317f1be3f25267593647b3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691092218",
+      "accountId": "69317f1ce3f25267593647ba",
+      "userId": "69317ea3e3f252675936401e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691099642",
+      "accountId": "69317f1ce3f25267593647c0",
+      "userId": "69317edee3f2526759364374",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691100305",
+      "accountId": "69317f1ce3f25267593647c3",
+      "userId": "69317e75e3f2526759363ddb",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691122690",
+      "accountId": "69317f1ce3f25267593647c7",
+      "userId": "69317eebe3f2526759364437",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691135484",
+      "accountId": "69317f1de3f25267593647d6",
+      "userId": "69317f1ce3f25267593647d3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691141726",
+      "accountId": "69317f1de3f25267593647e0",
+      "userId": "69317e93e3f2526759363f50",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691145428",
+      "accountId": "69317f1de3f25267593647e3",
+      "userId": "69317eeee3f252675936446f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691155741",
+      "accountId": "69317f1de3f25267593647e6",
+      "userId": "69317f1ce3f25267593647ca",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691190941",
+      "accountId": "69317f1ee3f25267593647fc",
+      "userId": "69317ef4e3f25267593644ba",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691194348",
+      "accountId": "69317f1fe3f2526759364802",
+      "userId": "69317f1ee3f25267593647ff",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691198481",
+      "accountId": "69317f1fe3f2526759364806",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691201956",
+      "accountId": "69317f1fe3f252675936480c",
+      "userId": "69317f1fe3f2526759364809",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691207311",
+      "accountId": "69317f1fe3f252675936480f",
+      "userId": "69317edee3f2526759364374",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691210282",
+      "accountId": "69317f20e3f2526759364815",
+      "userId": "69317f1fe3f2526759364812",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691225418",
+      "accountId": "69317f20e3f252675936481f",
+      "userId": "69317ed3e3f25267593642d1",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691230582",
+      "accountId": "69317f21e3f2526759364825",
+      "userId": "69317f20e3f2526759364822",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691234306",
+      "accountId": "69317f21e3f252675936482b",
+      "userId": "69317f21e3f2526759364828",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691241994",
+      "accountId": "69317f22e3f2526759364837",
+      "userId": "69317f22e3f2526759364834",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691242023",
+      "accountId": "69317f23e3f252675936483d",
+      "userId": "69317f22e3f252675936483a",
+      "url": "https://api.infoapi.biz/api/mt5/TransactionHistory?Manager_Index=6&MT5Accont=3691242023&StartTime=2023-08-20%2000%3A00%3A00&EndTime=2025-12-04%2023%3A59%3A59",
+      "error": "Request failed with status code 502",
+      "errorDetails": "AxiosError: Request failed with status code 502\n    at settle (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:2106:12)\n    at IncomingMessage.handleStreamEnd (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:3491:11)\n    at IncomingMessage.emit (node:events:530:35)\n    at endReadableNT (node:internal/streams/readable:1698:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)\n    at Axios.request (D:\\crm\\crm-up\\KFMarket\\Backend\\node_modules\\axios\\dist\\node\\axios.cjs:4731:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async D:\\crm\\crm-up\\KFMarket\\Backend\\scripts\\fetchTransactions.js:100:34"
+    },
+    {
+      "mt5Account": "3691242204",
+      "accountId": "69317f23e3f2526759364843",
+      "userId": "69317f23e3f2526759364840",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691250506",
+      "accountId": "69317f23e3f2526759364846",
+      "userId": "69317eaae3f2526759364079",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691267356",
+      "accountId": "69317f23e3f252675936484c",
+      "userId": "69317eece3f2526759364443",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691267961",
+      "accountId": "69317f24e3f2526759364852",
+      "userId": "69317f23e3f252675936484f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691269736",
+      "accountId": "69317f24e3f2526759364855",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691276171",
+      "accountId": "69317f24e3f252675936485b",
+      "userId": "69317f24e3f2526759364858",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691295675",
+      "accountId": "69317f25e3f2526759364861",
+      "userId": "69317f24e3f252675936485e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691322095",
+      "accountId": "69317f26e3f2526759364884",
+      "userId": "69317f26e3f2526759364881",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691349065",
+      "accountId": "69317f27e3f252675936488e",
+      "userId": "69317efce3f2526759364550",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691349538",
+      "accountId": "69317f27e3f2526759364891",
+      "userId": "69317f06e3f252675936460c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691356055",
+      "accountId": "69317f27e3f2526759364897",
+      "userId": "69317f27e3f2526759364894",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691357771",
+      "accountId": "69317f28e3f252675936489d",
+      "userId": "69317f27e3f252675936489a",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691362787",
+      "accountId": "69317f28e3f25267593648a3",
+      "userId": "69317f10e3f2526759364717",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691365220",
+      "accountId": "69317f28e3f25267593648a9",
+      "userId": "69317f28e3f25267593648a6",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691367277",
+      "accountId": "69317f28e3f25267593648ac",
+      "userId": "69317ee3e3f25267593643c0",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691375223",
+      "accountId": "69317f29e3f25267593648c0",
+      "userId": "69317ecee3f252675936428b",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691377236",
+      "accountId": "69317f29e3f25267593648c3",
+      "userId": "69317ebbe3f2526759364172",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691390614",
+      "accountId": "69317f29e3f25267593648c6",
+      "userId": "69317f28e3f25267593648af",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691439655",
+      "accountId": "69317f2ae3f25267593648d2",
+      "userId": "69317e9fe3f2526759363fec",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691467242",
+      "accountId": "69317f2ae3f25267593648d5",
+      "userId": "69317ea8e3f2526759364067",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691478801",
+      "accountId": "69317f2ae3f25267593648dc",
+      "userId": "69317efce3f2526759364550",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691486226",
+      "accountId": "69317f2ae3f25267593648e5",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691492412",
+      "accountId": "69317f2be3f25267593648eb",
+      "userId": "69317f2ae3f25267593648e8",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691492463",
+      "accountId": "69317f2be3f25267593648ee",
+      "userId": "69317e95e3f2526759363f68",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691494169",
+      "accountId": "69317f2be3f25267593648f2",
+      "userId": "69317efce3f2526759364550",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691494594",
+      "accountId": "69317f2be3f25267593648f8",
+      "userId": "69317f2be3f25267593648f5",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691501812",
+      "accountId": "69317f2ce3f2526759364904",
+      "userId": "69317f2ce3f2526759364901",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691532223",
+      "accountId": "69317f2ee3f252675936491d",
+      "userId": "69317f2de3f252675936491a",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691537430",
+      "accountId": "69317f2ee3f2526759364920",
+      "userId": "69317ee3e3f25267593643cc",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691543417",
+      "accountId": "69317f2ee3f2526759364923",
+      "userId": "69317e95e3f2526759363f6e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691596589",
+      "accountId": "69317f2ee3f252675936493a",
+      "userId": "69317ebfe3f25267593641a8",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691604544",
+      "accountId": "69317f2ee3f252675936493d",
+      "userId": "69317e9fe3f2526759363fec",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691620907",
+      "accountId": "69317f2fe3f2526759364943",
+      "userId": "69317f2ee3f2526759364940",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691625390",
+      "accountId": "69317f2fe3f2526759364946",
+      "userId": "69317ee4e3f25267593643d8",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691637459",
+      "accountId": "69317f2fe3f2526759364949",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691657211",
+      "accountId": "69317f2fe3f252675936494d",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691665491",
+      "accountId": "69317f2fe3f2526759364951",
+      "userId": "69317f1ae3f252675936478f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691667081",
+      "accountId": "69317f2fe3f2526759364955",
+      "userId": "69317efce3f2526759364550",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691672394",
+      "accountId": "69317f2fe3f2526759364958",
+      "userId": "69317ecbe3f2526759364258",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691697580",
+      "accountId": "69317f2fe3f252675936495b",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691730148",
+      "accountId": "69317f30e3f252675936496d",
+      "userId": "69317f2fe3f252675936496a",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691743498",
+      "accountId": "69317f30e3f2526759364970",
+      "userId": "69317f21e3f252675936482e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691753781",
+      "accountId": "69317f30e3f252675936497a",
+      "userId": "69317ee3e3f25267593643cc",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691754464",
+      "accountId": "69317f30e3f2526759364980",
+      "userId": "69317f30e3f252675936497d",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691757231",
+      "accountId": "69317f31e3f252675936498c",
+      "userId": "69317f31e3f2526759364989",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691760493",
+      "accountId": "69317f31e3f252675936498f",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691773962",
+      "accountId": "69317f32e3f252675936499c",
+      "userId": "69317f31e3f2526759364999",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691782723",
+      "accountId": "69317f32e3f25267593649a5",
+      "userId": "69317ea2e3f252675936400e",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691787946",
+      "accountId": "69317f33e3f25267593649ae",
+      "userId": "69317eb3e3f25267593640fd",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691792182",
+      "accountId": "69317f33e3f25267593649b1",
+      "userId": "69317ed6e3f25267593642fb",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691836008",
+      "accountId": "69317f33e3f25267593649ba",
+      "userId": "69317ed9e3f252675936432c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691846905",
+      "accountId": "69317f33e3f25267593649bd",
+      "userId": "69317e94e3f2526759363f62",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691857703",
+      "accountId": "69317f34e3f25267593649c3",
+      "userId": "69317f33e3f25267593649c0",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691858360",
+      "accountId": "69317f34e3f25267593649c9",
+      "userId": "69317f34e3f25267593649c6",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691859638",
+      "accountId": "69317f34e3f25267593649cc",
+      "userId": "69317efce3f2526759364550",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691864795",
+      "accountId": "69317f35e3f25267593649d5",
+      "userId": "69317e9fe3f2526759363fec",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691870610",
+      "accountId": "69317f35e3f25267593649d8",
+      "userId": "69317e78e3f2526759363df9",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691871799",
+      "accountId": "69317f35e3f25267593649db",
+      "userId": "69317edee3f2526759364374",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691877139",
+      "accountId": "69317f35e3f25267593649e1",
+      "userId": "69317f35e3f25267593649de",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691881192",
+      "accountId": "69317f36e3f25267593649e7",
+      "userId": "69317f35e3f25267593649e4",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691904848",
+      "accountId": "69317f37e3f25267593649f0",
+      "userId": "69317ea8e3f2526759364067",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691914156",
+      "accountId": "69317f37e3f25267593649f6",
+      "userId": "69317f37e3f25267593649f3",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691925974",
+      "accountId": "69317f37e3f25267593649fc",
+      "userId": "69317f37e3f25267593649f9",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691927639",
+      "accountId": "69317f37e3f2526759364a00",
+      "userId": "69317e81e3f2526759363e6c",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691941963",
+      "accountId": "69317f37e3f2526759364a04",
+      "userId": "69317f2ee3f252675936492f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691956540",
+      "accountId": "69317f39e3f2526759364a16",
+      "userId": "69317f38e3f2526759364a13",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691988771",
+      "accountId": "69317f3ae3f2526759364a22",
+      "userId": "69317f39e3f2526759364a1f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691995260",
+      "accountId": "69317f3ae3f2526759364a2c",
+      "userId": "69317f3ae3f2526759364a29",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691995701",
+      "accountId": "69317f3be3f2526759364a32",
+      "userId": "69317f3ae3f2526759364a2f",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691996915",
+      "accountId": "69317f3be3f2526759364a36",
+      "userId": "69317e93e3f2526759363f50",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "120097",
+      "accountId": "69317f3be3f2526759364a3f",
+      "userId": "69317f33e3f25267593649b4",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    },
+    {
+      "mt5Account": "3691487677",
+      "accountId": "69317f3ce3f2526759364a58",
+      "userId": "69317f02e3f25267593645c9",
+      "error": "Unexpected API response format",
+      "response": "{\"status\":\"error\",\"message\":\"No Trade Found\"}"
+    }
+  ],
+  "saveErrorRecords": []
+}

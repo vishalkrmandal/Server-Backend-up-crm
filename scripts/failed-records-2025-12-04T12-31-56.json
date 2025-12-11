@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Bsingh",
+    "mt5Account": 3691187938,
+    "email": "baldev.rathee@gmail.com",
+    "phone": "7404056539",
+    "groupName": "sunshine\\grp7",
+    "error": "E11000 duplicate key error collection: kaizenfortuna.users index: email_1 dup key: { email: \"baldevrathee@gmail.com\" }"
+  },
+  {
+    "name": "Smart Trader",
+    "mt5Account": 3691254735,
+    "email": "bharath.teja465@gmail.com",
+    "phone": "9035926752",
+    "groupName": "sunshine\\grp7",
+    "error": "E11000 duplicate key error collection: kaizenfortuna.users index: email_1 dup key: { email: \"bharathteja465@gmail.com\" }"
+  },
+  {
+    "name": "Gursimran ",
+    "mt5Account": 3691310241,
+    "email": "inderjit.4488@gmail.com",
+    "phone": "09056377761",
+    "groupName": "sunshine\\grp7",
+    "error": "E11000 duplicate key error collection: kaizenfortuna.users index: email_1 dup key: { email: \"inderjit4488@gmail.com\" }"
+  },
+  {
+    "name": "Meetu",
+    "mt5Account": 3691511039,
+    "email": "selfmade.meet@gmail.com",
+    "phone": "7567825768",
+    "groupName": "sunshine\\grp7",
+    "error": "E11000 duplicate key error collection: kaizenfortuna.users index: email_1 dup key: { email: \"selfmademeet@gmail.com\" }"
+  }
+]
