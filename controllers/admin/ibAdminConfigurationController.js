@@ -97,13 +97,40 @@ exports.createIBConfiguration = async (req, res) => {
             });
         }
 
-        const newConfig = await IBConfiguration.create({
-            groupId,
-            level,
-            bonusPerLot,
-            thresholdBalance: thresholdBalance || 0,
-            defaultTimeInSeconds: defaultTimeInSeconds || 0
+        // Get all groups
+        const allGroups = await Group.find();
+
+        // Create configuration for all groups at this level
+        const configPromises = allGroups.map(async (group) => {
+            // Check if config already exists for this group and level
+            const exists = await IBConfiguration.findOne({ groupId: group._id, level });
+
+            if (!exists) {
+                // Create new config
+                // If it's the selected group, use provided values; otherwise use defaults
+                const isSelectedGroup = group._id.toString() === groupId.toString();
+
+                return IBConfiguration.create({
+                    groupId: group._id,
+                    level,
+                    bonusPerLot: isSelectedGroup ? bonusPerLot : 0,
+                    thresholdBalance: thresholdBalance || 0,
+                    defaultTimeInSeconds: isSelectedGroup ? (defaultTimeInSeconds || 0) : 0
+                });
+            } else {
+                // Update existing config's threshold balance
+                return IBConfiguration.findByIdAndUpdate(
+                    exists._id,
+                    { thresholdBalance: thresholdBalance || 0 },
+                    { new: true, runValidators: true }
+                );
+            }
         });
+
+        await Promise.all(configPromises);
+
+        // Get the configuration for the selected group to return
+        const newConfig = await IBConfiguration.findOne({ groupId, level });
 
         res.status(201).json({
             success: true,
@@ -125,6 +152,24 @@ exports.updateIBConfiguration = async (req, res) => {
         const { bonusPerLot, defaultTimeInSeconds, thresholdBalance } = req.body;
 
         // Make sure only bonus amount can be updated, not group or level
+        // First get the current configuration to know its level
+        const currentConfig = await IBConfiguration.findById(id);
+        if (!currentConfig) {
+            return res.status(404).json({
+                success: false,
+                message: 'IB configuration not found'
+            });
+        }
+
+        // If threshold balance is being updated, update it for all groups at this level
+        if (thresholdBalance !== undefined) {
+            await IBConfiguration.updateMany(
+                { level: currentConfig.level },
+                { thresholdBalance },
+                { runValidators: true }
+            );
+        }
+
         const updatedConfig = await IBConfiguration.findByIdAndUpdate(
             id,
             { bonusPerLot, ...(defaultTimeInSeconds !== undefined && { defaultTimeInSeconds }), ...(thresholdBalance !== undefined && { thresholdBalance }) },

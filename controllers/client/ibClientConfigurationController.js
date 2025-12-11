@@ -337,6 +337,39 @@ exports.getIBDashboardByTier = async (req, res) => {
         }
 
         if (tierPartners.length === 0) {
+            // ✅ GET TIER CONFIGURATIONS EVEN WHEN NO PARTNERS
+            const tierConfigs = await IBConfiguration.find({ level: tierLevel })
+                .populate('groupId');
+
+            // Group thresholds by value
+            const thresholdMap = {};
+            tierConfigs.forEach(config => {
+                const threshold = config.thresholdBalance;
+                const groupName = config.groupId ? config.groupId.name : 'Unknown';
+
+                if (!thresholdMap[threshold]) {
+                    thresholdMap[threshold] = [];
+                }
+                thresholdMap[threshold].push(groupName);
+            });
+
+            // Convert to array format
+            const thresholds = Object.entries(thresholdMap).map(([threshold, groups]) => ({
+                threshold: parseFloat(threshold),
+                accountTypes: groups,
+                isEligible: tierSum >= parseFloat(threshold)
+            }));
+
+            // Calculate eligibility by account type
+            const eligibilityByAccountType = {};
+            tierConfigs.forEach(config => {
+                const groupName = config.groupId ? config.groupId.name : 'Unknown';
+                eligibilityByAccountType[groupName] = {
+                    threshold: config.thresholdBalance,
+                    isEligible: tierSum >= config.thresholdBalance
+                };
+            });
+
             return res.status(200).json({
                 success: true,
                 summary: {
@@ -346,9 +379,9 @@ exports.getIBDashboardByTier = async (req, res) => {
                     totalVolumeTraded: 0,
                     totalRebates: 0,
                     totalClients: 0,
-                    tierSum, // ✅ Always shows Tier 1 total balance
-                    thresholds: [],
-                    eligibilityByAccountType: {}
+                    tierSum,
+                    thresholds,
+                    eligibilityByAccountType
                 },
                 clients: []
             });
@@ -905,7 +938,7 @@ exports.getPartnersAccounts = async (req, res) => {
                                         },
                                         { new: true }
                                     );
-                                    console.log(`Account updated successfully:`, updatedAccount);
+                                    // console.log(`Account updated successfully:`, updatedAccount);
                                     return updatedAccount;
                                 } else {
                                     console.log(`No account mapping found for MT5Account: ${mt5Account}`);
