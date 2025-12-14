@@ -14,20 +14,23 @@ exports.getAlgorithms = async (req, res) => {
             {
                 id: 'cognix',
                 name: 'Cognix Algorithm',
-                minimumDeposit: 500,
-                description: 'Zero Stress. Steady Profits.'
+                minimumDeposit: 100,
+                description: '4%-5% Monthly Profit.'
+                // description: 'Zero Stress. Steady Profits.'
             },
             {
                 id: 'velnix',
                 name: 'Velnix Algorithm',
-                minimumDeposit: 500,
-                description: 'Balanced Moves. Better Returns.'
+                minimumDeposit: 2500,
+                description: '7%-9% Monthly Profit.'
+                // description: 'Balanced Moves. Better Returns.'
             },
             {
                 id: 'fironix',
                 name: 'Fironix Algorithm',
-                minimumDeposit: 2000,
-                description: 'Bold Trades. Bigger gains.'
+                minimumDeposit: 5000,
+                description: '10%-15% Monthly Profit.'
+                // description: 'Bold Trades. Bigger gains.'
             }
         ];
 
@@ -90,15 +93,15 @@ exports.createBotxRequest = async (req, res) => {
         const algorithmConfigs = {
             cognix: {
                 name: 'Cognix Algorithm',
-                minimumDeposit: 500
+                minimumDeposit: 100
             },
             velnix: {
                 name: 'Velnix Algorithm',
-                minimumDeposit: 500
+                minimumDeposit: 2500
             },
             fironix: {
                 name: 'Fironix Algorithm',
-                minimumDeposit: 2000
+                minimumDeposit: 5000
             }
         };
 
