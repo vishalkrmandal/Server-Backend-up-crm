@@ -110,7 +110,7 @@ exports.requestWithdrawal = async (req, res) => {
         }
 
         // Check KYC verification status
-        const profile = await Profile.findOne({ userId });
+        const profile = await Profile.findOne({ user: req.user.id });
         if (!profile || profile.kycStatus !== 'verified') {
             return res.status(403).json({
                 success: false,
