@@ -16,8 +16,8 @@ const cron = require('node-cron');
 const tradeSyncService = require('./services/tradeSyncService');
 // Import the account sync service
 const accountSyncService = require('./services/accountSyncService');
-// Import the account report cron job 
-// require('./cron/accountReportCron');
+
+const { startTradingReportCron } = require("./cron/tradingReportCron");
 
 
 // Import routes
@@ -282,6 +282,8 @@ cron.schedule('*/15 * * * *', async () => {
     console.error('Session cleanup failed:', error);
   }
 });
+
+startTradingReportCron();
 
 // Error handler
 app.use((err, req, res, next) => {
