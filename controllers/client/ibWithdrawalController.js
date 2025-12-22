@@ -109,6 +109,16 @@ exports.requestWithdrawal = async (req, res) => {
             });
         }
 
+        // Check KYC verification status
+        const profile = await Profile.findOne({ userId });
+        if (!profile || profile.kycStatus !== 'verified') {
+            return res.status(403).json({
+                success: false,
+                message: 'KYC verification is required to process withdrawals. Please complete your KYC verification first.',
+                kycRequired: true
+            });
+        }
+
         // Check available balance
         if (amount > ibConfig.IBbalance) {
             return res.status(400).json({

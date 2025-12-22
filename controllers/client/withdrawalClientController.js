@@ -2,6 +2,7 @@
 
 const Withdrawal = require('../../models/Withdrawal');
 const Account = require('../../models/client/Account');
+const Profile = require('../../models/client/Profile');
 const axios = require('axios');
 require('dotenv').config();
 
@@ -52,6 +53,15 @@ exports.createWithdrawal = async (req, res, next) => {
                 success: false,
                 message: 'You already have a pending withdrawal request for this account. Please wait for it to be processed.',
                 hasPendingWithdrawal: true
+            });
+        }
+
+        const profile = await Profile.findOne({ user: req.user.id });
+        if (!profile || profile.kycStatus !== 'verified') {
+            return res.status(403).json({
+                success: false,
+                message: 'KYC verification is required to process withdrawals. Please complete your KYC verification first.',
+                kycRequired: true
             });
         }
 
