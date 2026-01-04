@@ -5,7 +5,8 @@ const {
     requestWithdrawal,
     getWithdrawalHistory,
     getDepositIncentives,
-    getProfileDetails
+    getProfileDetails,
+    getBotxIncentives
 } = require('../../controllers/client/walletController');
 const { protect } = require('../../middlewares/auth');
 
@@ -15,7 +16,9 @@ router.get('/balance', getWalletBalance);
 router.post('/withdraw', requestWithdrawal);
 router.get('/withdrawals', getWithdrawalHistory);
 router.get('/deposit-incentives', getDepositIncentives);
-// Add this line after the existing routes
+
+router.get('/botx-incentives', getBotxIncentives);
+
 router.get('/profile-details', getProfileDetails);
 
 module.exports = router;

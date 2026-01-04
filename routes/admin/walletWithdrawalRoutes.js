@@ -7,6 +7,9 @@ const {
     getDepositIncentives,
     approveDepositIncentive,
     rejectDepositIncentive,
+    getBotxIncentives,
+    approveBotxIncentive,
+    rejectBotxIncentive,
     getWithdrawalDetails
 } = require('../../controllers/admin/walletWithdrawalController');
 const { protect, authorize } = require('../../middlewares/auth');
@@ -21,6 +24,11 @@ router.get('/', getAllWithdrawals);
 router.get('/deposit-incentives', getDepositIncentives);
 router.put('/deposit-incentives/:id/approve', approveDepositIncentive);
 router.put('/deposit-incentives/:id/reject', rejectDepositIncentive);
+
+// BOTX incentives (ADD THESE LINES)
+router.get('/botx-incentives', getBotxIncentives);
+router.put('/botx-incentives/:id/approve', approveBotxIncentive);
+router.put('/botx-incentives/:id/reject', rejectBotxIncentive);
 
 // Withdrawal by ID (DYNAMIC ROUTES LAST)
 router.get('/:id', getWithdrawalDetails);

@@ -31,6 +31,14 @@ const botxSchema = new mongoose.Schema({
         ref: 'BotxMaster',
         default: null
     },
+    botxFeeDeducted: {
+        type: Number,
+        default: 0
+    },
+    botxIncentiveId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'BotxIncentive'
+    },
     dailyProfit: {
         type: Number,
         default: 0

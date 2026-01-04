@@ -2,6 +2,12 @@ const WalletWithdrawal = require('../../models/WalletWithdrawal');
 const Wallet = require('../../models/Wallet');
 const User = require('../../models/User');
 const DepositIncentive = require('../../models/DepositIncentive');
+const Account = require('../../models/client/Account');
+const BotxIncentive = require('../../models/BotxIncentive');
+
+
+
+
 
 // @desc    Get all wallet withdrawal requests
 // @route   GET /api/admin/wallet-withdrawals
@@ -320,6 +326,149 @@ exports.rejectDepositIncentive = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'An error occurred while rejecting deposit incentive.'
+        });
+    }
+};
+
+
+
+// @desc    Get BOTX incentive requests
+// @route   GET /api/admin/wallet-withdrawals/botx-incentives
+// @access  Private (Admin)
+exports.getBotxIncentives = async (req, res) => {
+    try {
+        const { status } = req.query;
+
+        const query = {};
+        if (status && status !== 'all') query.status = status;
+
+        const incentives = await BotxIncentive.find(query)
+            .populate('beneficiaryUserId', 'firstname lastname email')
+            .populate('copierUserId', 'firstname lastname email')
+            .populate('copierAccountId', 'mt5Account balance')
+            .populate('botxRequestId', 'algorithmName')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            incentives
+        });
+    } catch (error) {
+        console.error('Get BOTX Incentives error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching BOTX incentives.'
+        });
+    }
+};
+
+// @desc    Approve BOTX incentive
+// @route   PUT /api/admin/wallet-withdrawals/botx-incentives/:id/approve
+// @access  Private (Admin)
+exports.approveBotxIncentive = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const incentive = await BotxIncentive.findById(id);
+        if (!incentive) {
+            return res.status(404).json({
+                success: false,
+                message: 'BOTX incentive not found'
+            });
+        }
+
+        if (incentive.status !== 'pending') {
+            return res.status(400).json({
+                success: false,
+                message: 'Only pending incentives can be approved'
+            });
+        }
+
+        // Get or create wallet for beneficiary
+        let wallet = await Wallet.findOne({ userId: incentive.beneficiaryUserId });
+        if (!wallet) {
+            wallet = await Wallet.create({
+                userId: incentive.beneficiaryUserId,
+                depositIncentiveBalance: 0,
+                tradeProfitIncentiveBalance: 0,
+                botxIncentiveBalance: 0
+            });
+        }
+
+        // Add incentive to wallet
+        wallet.botxIncentiveBalance += incentive.incentiveAmount;
+        await wallet.save();
+
+        // Update incentive status
+        incentive.status = 'approved';
+        incentive.processedBy = req.user.id;
+        incentive.processedAt = new Date();
+        await incentive.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'BOTX incentive approved successfully',
+            incentive
+        });
+
+    } catch (error) {
+        console.error('Approve BOTX Incentive error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while approving BOTX incentive.'
+        });
+    }
+};
+
+// @desc    Reject BOTX incentive
+// @route   PUT /api/admin/wallet-withdrawals/botx-incentives/:id/reject
+// @access  Private (Admin)
+exports.rejectBotxIncentive = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const incentive = await BotxIncentive.findById(id)
+            .populate('copierAccountId');
+
+        if (!incentive) {
+            return res.status(404).json({
+                success: false,
+                message: 'BOTX incentive not found'
+            });
+        }
+
+        if (incentive.status !== 'pending') {
+            return res.status(400).json({
+                success: false,
+                message: 'Only pending incentives can be rejected'
+            });
+        }
+
+        // Refund the BOTX fee back to copier's account
+        const account = await Account.findById(incentive.copierAccountId);
+
+        if (account) {
+            account.balance += incentive.incentiveAmount;
+            await account.save();
+        }
+
+        // Update incentive status
+        incentive.status = 'rejected';
+        incentive.processedBy = req.user.id;
+        incentive.processedAt = new Date();
+        await incentive.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'BOTX incentive rejected and fee refunded successfully',
+            incentive
+        });
+
+    } catch (error) {
+        console.error('Reject BOTX Incentive error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while rejecting BOTX incentive.'
         });
     }
 };

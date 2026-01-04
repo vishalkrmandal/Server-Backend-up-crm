@@ -1,8 +1,9 @@
 const Wallet = require('../../models/Wallet');
 const WalletWithdrawal = require('../../models/WalletWithdrawal');
 const DepositIncentive = require('../../models/DepositIncentive');
-Profile = require('../../models/client/Profile');
+const Profile = require('../../models/client/Profile');
 const User = require('../../models/User');
+const BotxIncentive = require('../../models/BotxIncentive');
 
 
 // @desc    Get user profile details for wallet withdrawal
@@ -210,6 +211,33 @@ exports.getDepositIncentives = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'An error occurred while fetching deposit incentives.'
+        });
+    }
+};
+
+// @desc    Get BOTX incentive transactions
+// @route   GET /api/wallet/botx-incentives
+// @access  Private (Client)
+exports.getBotxIncentives = async (req, res) => {
+    try {
+
+        const incentives = await BotxIncentive.find({
+            beneficiaryUserId: req.user.id
+        })
+            .populate('copierUserId', 'firstname lastname email')
+            .populate('copierAccountId', 'mt5Account')
+            .populate('botxRequestId', 'algorithmName')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            incentives
+        });
+    } catch (error) {
+        console.error('Get BOTX Incentives error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching BOTX incentives.'
         });
     }
 };

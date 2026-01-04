@@ -1,6 +1,7 @@
 const Botx = require('../../models/Botx');
 const BotxMaster = require('../../models/BotxMaster');
 const Account = require('../../models/client/Account');
+const BotxIncentive = require('../../models/BotxIncentive');
 const axios = require('axios');
 const FormData = require('form-data');
 
@@ -109,7 +110,8 @@ exports.approveBotxRequest = async (req, res) => {
         }
 
         const request = await Botx.findById(req.params.id)
-            .populate('tradingAccount', 'balance');
+            .populate('tradingAccount', 'balance')
+            .populate('user', 'firstname lastname email');
 
         if (!request) {
             return res.status(404).json({
@@ -132,6 +134,48 @@ exports.approveBotxRequest = async (req, res) => {
                 message: 'Selected master account algorithm type does not match request'
             });
         }
+
+        // Check if account has sufficient balance for BOTX fee
+        const BOTX_FEE = 30;
+        const account = await Account.findById(request.tradingAccount);
+
+        if (!account) {
+            return res.status(404).json({
+                success: false,
+                message: 'Trading account not found'
+            });
+        }
+
+        if (account.balance < BOTX_FEE) {
+            return res.status(400).json({
+                success: false,
+                message: `Insufficient balance. BOTX activation requires $${BOTX_FEE}`
+            });
+        }
+
+        // Get master account owner (the user who created the master account)
+        const masterAccountOwner = await User.findById(masterAccount.createdBy);
+
+        if (!masterAccountOwner) {
+            return res.status(404).json({
+                success: false,
+                message: 'Master account owner not found'
+            });
+        }
+
+        // Deduct BOTX fee from copier's trading account
+        account.balance -= BOTX_FEE;
+        await account.save();
+
+        // Create BOTX incentive record
+        const botxIncentive = await BotxIncentive.create({
+            beneficiaryUserId: masterAccountOwner._id,
+            copierUserId: request.user._id,
+            botxRequestId: request._id,
+            copierAccountId: account._id,
+            incentiveAmount: BOTX_FEE,
+            status: 'pending'
+        });
 
         // Deactivate any other active bots for this user
         await Botx.updateMany(
@@ -166,6 +210,13 @@ exports.approveBotxRequest = async (req, res) => {
 
             // Check if external API returned error
             if (response.data.error) {
+                // Rollback balance deduction
+                account.balance += BOTX_FEE;
+                await account.save();
+
+                // Delete incentive record
+                await BotxIncentive.findByIdAndDelete(botxIncentive._id);
+
                 return res.status(400).json({
                     success: false,
                     message: response.data.message || 'Failed to link account to BOTX master'
@@ -173,6 +224,13 @@ exports.approveBotxRequest = async (req, res) => {
             }
         } catch (error) {
             console.error('Error adding copier to master:', error);
+
+            // Rollback balance deduction
+            account.balance += BOTX_FEE;
+            await account.save();
+
+            // Delete incentive record
+            await BotxIncentive.findByIdAndDelete(botxIncentive._id);
 
             // Handle external API errors
             if (error.response && error.response.data) {
@@ -194,6 +252,8 @@ exports.approveBotxRequest = async (req, res) => {
         request.botxMaster = masterAccountId;
         request.approvedBy = req.user.id;
         request.approvedAt = new Date();
+        request.botxFeeDeducted = BOTX_FEE;
+        request.botxIncentiveId = botxIncentive._id;
         await request.save();
 
         // Populate data
@@ -206,8 +266,11 @@ exports.approveBotxRequest = async (req, res) => {
 
         res.status(200).json({
             success: true,
-            message: 'Botx request approved successfully',
-            data: request
+            message: `Botx request approved successfully. $${BOTX_FEE} BOTX fee deducted and incentive created.`,
+            data: request,
+            deductedAmount: BOTX_FEE,
+            newAccountBalance: account.balance,
+            botxIncentive: botxIncentive
         });
     } catch (error) {
         console.error('Approve Botx request error:', error);

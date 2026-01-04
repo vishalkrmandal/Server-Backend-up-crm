@@ -15,7 +15,7 @@ exports.getAlgorithms = async (req, res) => {
                 id: 'cognix',
                 name: 'Cognix Algorithm',
                 minimumDeposit: 100,
-                description: 'Minimum Deposit 100$ Minimum Profit 5%.'
+                description: 'Minimum Deposit $100 Minimum Profit 5%.'
                 // description: 'Zero Stress. Steady Profits.'
             },
 
@@ -23,14 +23,14 @@ exports.getAlgorithms = async (req, res) => {
                 id: 'velnix',
                 name: 'Velnix Algorithm',
                 minimumDeposit: 1100,
-                description: 'Minimum Deposit 1100$ Minimum Profit 6%'
+                description: 'Minimum Deposit $1100 Minimum Profit 6%'
                 // description: 'Balanced Moves. Better Returns.'
             },
             {
                 id: 'fironix',
                 name: 'Fironix Algorithm',
                 minimumDeposit: 5000,
-                description: 'Minimum Deposit 5000$ Minimum Profit 7%'
+                description: 'Minimum Deposit $5000 Minimum Profit 7%'
                 // description: 'Bold Trades. Bigger gains.'
             }
         ];
