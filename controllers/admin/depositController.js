@@ -2,6 +2,9 @@
 const Deposit = require('../../models/Deposit');
 const Account = require('../../models/client/Account');
 const PaymentMethod = require('../../models/PaymentMethod');
+const Wallet = require('../../models/Wallet');
+const DepositIncentive = require('../../models/DepositIncentive');
+const IBClientConfiguration = require('../../models/client/IBClientConfiguration');
 const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
@@ -379,6 +382,41 @@ exports.approveDeposit = async (req, res) => {
 
             // Save the changes
             await deposit.save();
+
+            // After: await deposit.save();
+            // Add this new code:
+
+            // Check if deposit amount is >= 1000 for incentive eligibility
+            if (deposit.amount >= 1000) {
+                try {
+                    // Get depositor's IB configuration to find parent
+                    const depositorIBConfig = await IBClientConfiguration.findOne({
+                        userId: deposit.user
+                    }).populate('parent');
+
+                    // If depositor has a parent (referrer)
+                    if (depositorIBConfig && depositorIBConfig.parent) {
+                        const parentUserId = depositorIBConfig.parent.userId;
+                        const incentiveAmount = deposit.amount * 0.05; // 5% incentive
+
+                        // Create deposit incentive record
+                        const depositIncentive = await DepositIncentive.create({
+                            depositId: deposit._id,
+                            beneficiaryUserId: parentUserId,
+                            depositorUserId: deposit.user,
+                            depositAmount: deposit.amount,
+                            incentiveAmount: incentiveAmount,
+                            incentivePercentage: 5,
+                            status: 'pending'
+                        });
+
+                        console.log('Deposit incentive created:', depositIncentive._id);
+                    }
+                } catch (incentiveError) {
+                    console.error('Error creating deposit incentive:', incentiveError);
+                    // Don't fail the deposit approval if incentive creation fails
+                }
+            }
 
             // Populate required fields for notifications
             await deposit.populate([

@@ -55,6 +55,8 @@ const otpRoutes = require('./routes/client/otpRoutes');
 const clientBotxRoutes = require('./routes/client/clientBotxRoutes');
 const adminBotxRoutes = require('./routes/admin/adminBotxRoutes');
 const principalLockRoutes = require('./routes/admin/principalLockRoutes');
+const walletRoutes = require('./routes/client/walletRoutes');
+const adminWalletWithdrawalRoutes = require('./routes/admin/walletWithdrawalRoutes');
 
 const kycRoutes = require('./routes/admin/kycRoutes');
 
@@ -226,6 +228,7 @@ app.use('/api/admin/principal-lock', principalLockRoutes);
 app.use('/api/admin/kyc', kycRoutes);
 app.use('/api/admin/platform-links', adminLinkRoutes);
 app.use('/api/admin/banners', adminBannerRoutes);
+app.use('/api/admin/wallet-withdrawals', adminWalletWithdrawalRoutes);
 
 
 
@@ -245,7 +248,7 @@ app.use('/api/otp', otpRoutes);
 app.use('/api/botx', clientBotxRoutes);
 app.use('/api/client/platform', clientPlatformRoutes);
 app.use('/api/client/banners', clientBannerRoutes);
-
+app.use('/api/wallet', walletRoutes);
 
 // Copy Routes - NEW
 app.use('/api/copy', copyRoutes);
