@@ -31,7 +31,7 @@ class EmailService {
                 return { success: false, message: 'SMTP not configured' };
             }
 
-            console.log('smtp user and pass:', process.env.SMTP_USER, process.env.SMTP_PASS);
+            // console.log('smtp user and pass:', process.env.SMTP_USER, process.env.SMTP_PASS);
 
             const mailOptions = {
                 from: `"${config.SITE_NAME}" <${process.env.EMAIL_FROM}>`,
@@ -41,10 +41,10 @@ class EmailService {
                 attachments
             };
 
-            console.log('mail options:', mailOptions);
+            // console.log('mail options:', mailOptions);
 
             const result = await this.transporter.sendMail(mailOptions);
-            console.log('Email sent successfully:', result.messageId);
+            // console.log('Email sent successfully:', result.messageId);
             return { success: true, messageId: result.messageId };
         } catch (error) {
             console.error('Error sending email:', error);
@@ -55,14 +55,14 @@ class EmailService {
     async verifyConnection() {
         try {
             if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-                console.warn('SMTP credentials not configured. Email service unavailable.');
+                // console.warn('SMTP credentials not configured. Email service unavailable.');
                 return false;
             }
 
             console.log('SMTP connection successful');
 
             await this.transporter.verify();
-            console.log('Email service is ready');
+            // console.log('Email service is ready');
             return true;
         } catch (error) {
             console.error('Email service error:', error);
