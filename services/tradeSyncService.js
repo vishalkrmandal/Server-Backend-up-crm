@@ -7,6 +7,8 @@ const IBClientConfiguration = require('../models/client/IBClientConfiguration');
 const IBAdminConfiguration = require('../models/admin/IBAdminConfiguration');
 const Group = require('../models/Group');
 const User = require('../models/User');
+const TradeProfitIncentive = require('../models/TradeProfitIncentive');
+const Wallet = require('../models/Wallet');
 require('dotenv').config();
 
 class TradeSyncService {
@@ -232,16 +234,19 @@ class TradeSyncService {
     }
 
     async calculateCommissions(trades, batchId) {
-        console.log(`💰 Calculating commissions for ${trades.length} trades...`);
+        console.log(`💰 Calculating commissions and trade profit incentives for ${trades.length} trades...`);
 
-        const balanceUpdates = new Map(); // To batch balance updates
+        const balanceUpdates = new Map(); // For IB commission balance updates
+        const tradeProfitBalanceUpdates = new Map(); // For trade profit incentive balance updates
 
         for (const trade of trades) {
             try {
                 console.log(`🔄 Processing trade ${trade._id} for MT5 account: ${trade.mt5Account}`);
+
+                // Process IB commissions (existing logic)
                 const commissions = await this.processTradeCommissions(trade, batchId);
 
-                // Collect balance updates
+                // Collect IB commission balance updates
                 if (commissions && commissions.length > 0) {
                     for (const commission of commissions) {
                         const ibConfigId = commission.ibConfigurationId.toString();
@@ -250,6 +255,25 @@ class TradeSyncService {
                         }
                         balanceUpdates.set(ibConfigId, balanceUpdates.get(ibConfigId) + commission.commissionAmount);
                     }
+                }
+
+                // Process Trade Profit Incentives (NEW)
+                if (trade.profit > 0) {
+                    console.log(`💹 Trade is profitable ($${trade.profit.toFixed(2)}), processing trade profit incentives...`);
+                    const tradeProfitIncentives = await this.processTradeProfitIncentives(trade);
+
+                    // Collect trade profit balance updates
+                    if (tradeProfitIncentives && tradeProfitIncentives.length > 0) {
+                        for (const incentive of tradeProfitIncentives) {
+                            const userId = incentive.beneficiaryUserId.toString();
+                            if (!tradeProfitBalanceUpdates.has(userId)) {
+                                tradeProfitBalanceUpdates.set(userId, 0);
+                            }
+                            tradeProfitBalanceUpdates.set(userId, tradeProfitBalanceUpdates.get(userId) + incentive.incentiveAmount);
+                        }
+                    }
+                } else {
+                    console.log(`📉 Trade is not profitable ($${trade.profit.toFixed(2)}), skipping trade profit incentives`);
                 }
 
                 await IBClosedTrades.findByIdAndUpdate(trade._id, {
@@ -264,6 +288,9 @@ class TradeSyncService {
 
         // Update IB balances in batch
         await this.updateIBBalances(balanceUpdates);
+
+        // Update Trade Profit Incentive balances in batch (NEW)
+        await this.updateTradeProfitBalances(tradeProfitBalanceUpdates);
 
         // Confirm commission statuses in batch
         await this.confirmCommissions(batchId);
@@ -287,6 +314,159 @@ class TradeSyncService {
                 }
             } catch (error) {
                 console.error(`❌ Error updating balance for ${ibConfigId}:`, error);
+            }
+        }
+    }
+
+    async processTradeProfitIncentives(trade) {
+        const account = await Account.findOne({ mt5Account: trade.mt5Account })
+            .populate('user');
+
+        if (!account || !account.user) {
+            console.log(`⚠️ No account/user found for MT5 account: ${trade.mt5Account}`);
+            return [];
+        }
+
+        const clientIBConfig = await IBClientConfiguration.findOne({
+            userId: account.user._id
+        });
+
+        if (!clientIBConfig) {
+            console.log(`⚠️ No IB configuration found for user: ${account.user.email}`);
+            return [];
+        }
+
+        const hierarchy = await this.getHierarchyChain(clientIBConfig);
+
+        if (hierarchy.length === 0) {
+            console.log(`⚠️ No hierarchy found for user: ${account.user.email}`);
+            return [];
+        }
+
+        console.log(`💹 Processing trade profit incentives for ${hierarchy.length} levels`);
+
+        // Define incentive percentages by level
+        const incentivePercentages = {
+            1: 0.10,   // 10%
+            2: 0.05,   // 5%
+            3: 0.03,   // 3%
+            4: 0.02,   // 2%
+            5: 0.02,   // 2%
+            6: 0.008,  // 0.8%
+            7: 0.008,  // 0.8%
+            8: 0.008,  // 0.8%
+            9: 0.008,  // 0.8%
+            10: 0.008, // 0.8%
+            11: 0.008, // 0.8%
+            12: 0.008, // 0.8%
+            13: 0.008, // 0.8%
+            14: 0.008, // 0.8%
+            15: 0.008  // 0.8%
+        };
+
+        const createdIncentives = [];
+
+        for (let i = 0; i < hierarchy.length && i < 15; i++) {
+            const ibConfig = hierarchy[i];
+            const level = i + 1;
+            const percentage = incentivePercentages[level];
+
+            if (!percentage) continue;
+
+            try {
+                const incentiveAmount = trade.profit * percentage;
+
+                console.log(`💰 Creating trade profit incentive: Level ${level} - ${percentage * 100}% of $${trade.profit.toFixed(2)} = $${incentiveAmount.toFixed(4)} for ${ibConfig.userId.email}`);
+
+                const incentive = await this.createTradeProfitIncentiveRecord(
+                    trade,
+                    account,
+                    ibConfig,
+                    level,
+                    percentage,
+                    incentiveAmount
+                );
+
+                if (incentive) {
+                    createdIncentives.push(incentive);
+                }
+            } catch (error) {
+                console.error(`❌ Error creating trade profit incentive for level ${level}:`, error);
+            }
+        }
+
+        return createdIncentives;
+    }
+
+    async createTradeProfitIncentiveRecord(trade, account, ibConfig, level, percentage, incentiveAmount) {
+        try {
+            const existingIncentive = await TradeProfitIncentive.findOne({
+                tradeId: trade._id,
+                beneficiaryUserId: ibConfig.userId._id,
+                level: level
+            });
+
+            if (existingIncentive) {
+                console.log(`ℹ️ Trade profit incentive already exists for trade ${trade._id}, beneficiary ${ibConfig.userId.email}, level ${level}`);
+                return existingIncentive;
+            }
+
+            const incentiveData = {
+                tradeId: trade._id,
+                beneficiaryUserId: ibConfig.userId._id,
+                beneficiaryIBConfigId: ibConfig._id,
+                traderUserId: account.user._id,
+                traderMT5Account: trade.mt5Account,
+                level: level,
+                profitAmount: trade.profit,
+                incentivePercentage: percentage * 100, // Store as percentage (e.g., 10 for 10%)
+                incentiveAmount: incentiveAmount,
+                symbol: trade.symbol,
+                openTime: trade.openTime,
+                closeTime: trade.closeTime,
+                status: 'confirmed'
+            };
+
+            const incentive = await TradeProfitIncentive.create(incentiveData);
+
+            console.log(`💹 ✅ Created trade profit incentive: $${incentiveAmount.toFixed(4)} for ${ibConfig.userId.email} (Level ${level})`);
+
+            return incentive;
+
+        } catch (error) {
+            if (error.code === 11000) {
+                console.log(`ℹ️ Trade profit incentive already exists (duplicate prevented)`);
+                return null;
+            }
+            throw error;
+        }
+    }
+
+    async updateTradeProfitBalances(balanceUpdates) {
+        console.log(`💳 Updating trade profit incentive balances for ${balanceUpdates.size} users...`);
+
+
+        for (const [userId, amount] of balanceUpdates) {
+            try {
+                let wallet = await Wallet.findOne({ userId });
+
+                if (!wallet) {
+                    // Create wallet if doesn't exist
+                    wallet = await Wallet.create({
+                        userId,
+                        depositIncentiveBalance: 0,
+                        tradeProfitIncentiveBalance: amount,
+                        botxIncentiveBalance: 0
+                    });
+                    console.log(`💰 Created wallet and added ${amount.toFixed(4)} to trade profit balance for user ${userId}`);
+                } else {
+                    // Update existing wallet
+                    wallet.tradeProfitIncentiveBalance += amount;
+                    await wallet.save();
+                    console.log(`💰 Added ${amount.toFixed(4)} to trade profit balance for user ${userId} (New balance: ${wallet.tradeProfitIncentiveBalance.toFixed(4)})`);
+                }
+            } catch (error) {
+                console.error(`❌ Error updating trade profit balance for ${userId}:`, error);
             }
         }
     }

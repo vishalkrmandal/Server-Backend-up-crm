@@ -6,6 +6,7 @@ const {
     getWithdrawalHistory,
     getDepositIncentives,
     getProfileDetails,
+    getTradeProfitIncentives,
     getBotxIncentives
 } = require('../../controllers/client/walletController');
 const { protect } = require('../../middlewares/auth');
@@ -18,6 +19,7 @@ router.get('/withdrawals', getWithdrawalHistory);
 router.get('/deposit-incentives', getDepositIncentives);
 
 router.get('/botx-incentives', getBotxIncentives);
+router.get('/trade-profit-incentives', getTradeProfitIncentives);
 
 router.get('/profile-details', getProfileDetails);
 

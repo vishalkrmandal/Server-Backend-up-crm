@@ -4,6 +4,7 @@ const DepositIncentive = require('../../models/DepositIncentive');
 const Profile = require('../../models/client/Profile');
 const User = require('../../models/User');
 const BotxIncentive = require('../../models/BotxIncentive');
+const TradeProfitIncentive = require('../../models/TradeProfitIncentive');
 
 
 // @desc    Get user profile details for wallet withdrawal
@@ -238,6 +239,32 @@ exports.getBotxIncentives = async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'An error occurred while fetching BOTX incentives.'
+        });
+    }
+};
+
+
+// @desc    Get trade profit incentive transactions
+// @route   GET /api/wallet/trade-profit-incentives
+// @access  Private (Client)
+exports.getTradeProfitIncentives = async (req, res) => {
+    try {
+
+        const incentives = await TradeProfitIncentive.find({
+            beneficiaryUserId: req.user.id
+        })
+            .populate('traderUserId', 'firstname lastname email')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            incentives
+        });
+    } catch (error) {
+        console.error('Get Trade Profit Incentives error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching trade profit incentives.'
         });
     }
 };
