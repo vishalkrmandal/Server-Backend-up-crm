@@ -12,7 +12,7 @@ const fetchExternalTradeData = async (mt5Account, managerIndex, type = 'open') =
     try {
         let url;
         if (type === 'open') {
-           url = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${managerIndex}&MT5Accont=${mt5Account}`;
+            url = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${managerIndex}&MT5Accont=${mt5Account}`;
         } else {
             // For closed trades, get trades from last 30 days
             const endDate = new Date();
@@ -26,7 +26,7 @@ const fetchExternalTradeData = async (mt5Account, managerIndex, type = 'open') =
         }
 
         const response = await axios.get(url, {
-            timeout: 10000, // 10 second timeout
+            // timeout: 10000, // 10 second timeout
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'

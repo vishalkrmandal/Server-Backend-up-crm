@@ -180,7 +180,7 @@ class CommissionService {
             console.log(`🌐 Fetching trades for Manager ${managerIndex}...`);
 
             const response = await axios.get(apiUrl, {
-                timeout: 300000,
+                // timeout: 300000,
                 headers: {
                     'User-Agent': 'Commission-Service/1.0'
                 }
