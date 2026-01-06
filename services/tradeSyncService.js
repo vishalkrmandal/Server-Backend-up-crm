@@ -468,11 +468,13 @@ class TradeSyncService {
 
             // Check threshold balance condition for level 1 downlines
             const totalLevel1Balance = await this.getLevel1DownlineBalance(ibConfig._id);
-            console.log(`💰 Total Level 1 downline balance: ${totalLevel1Balance}, Threshold: ${adminConfig.thresholdBalance}`);
+            const minimumBalanceRequired = 500; // New threshold condition
+            console.log(`💰 Total Level 1 downline balance: ${totalLevel1Balance}, Admin Threshold: ${adminConfig.thresholdBalance}, Minimum Required: ${minimumBalanceRequired}`);
 
             let commissionAmount;
-            if (totalLevel1Balance < adminConfig.thresholdBalance) {
-                console.log(`⚠️ Level 1 downline balance (${totalLevel1Balance}) is less than threshold (${adminConfig.thresholdBalance}). Setting commission to 0.`);
+            // Check both conditions: admin threshold AND minimum balance requirement of 500
+            if (totalLevel1Balance < adminConfig.thresholdBalance || totalLevel1Balance < minimumBalanceRequired) {
+                console.log(`⚠️ Commission set to 0. Reason: ${totalLevel1Balance < minimumBalanceRequired ? `Balance (${totalLevel1Balance}) < minimum required (${minimumBalanceRequired})` : `Balance (${totalLevel1Balance}) < admin threshold (${adminConfig.thresholdBalance})`}`);
                 commissionAmount = 0;
             } else {
                 commissionAmount = adminConfig.bonusPerLot * trade.volume;
