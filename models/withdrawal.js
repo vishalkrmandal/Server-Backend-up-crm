@@ -25,6 +25,14 @@ const WithdrawalSchema = new mongoose.Schema({
         type: Number,
         required: true,
     },
+    amountToReceive: {  // ADD THIS
+        type: Number,
+        required: true,
+    },
+    processingFee: {  // ADD THIS
+        type: Number,
+        // default: 1
+    },
     paymentMethod: {
         type: String,
         required: true,

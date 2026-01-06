@@ -17,6 +17,12 @@ const IBWithdrawalSchema = new mongoose.Schema({
         required: true,
         min: 0
     },
+    amountToReceive: {
+        type: Number,
+    },
+    processingFee: {
+        type: Number,
+    },
     withdrawalMethod: {
         type: String,
         enum: ['bank', 'wallet'],

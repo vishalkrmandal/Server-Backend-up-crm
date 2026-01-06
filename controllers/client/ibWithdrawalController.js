@@ -3,6 +3,7 @@ const IBClientConfiguration = require('../../models/client/IBClientConfiguration
 const IBWithdrawal = require('../../models/IBWithdrawal');
 const Profile = require('../../models/client/Profile');
 const User = require('../../models/User');
+const WITHDRAWAL_FEE = 2;
 
 // @desc    Get user profile details for withdrawal
 // @route   GET /api/ibclients/withdrawals/profile-details
@@ -92,6 +93,15 @@ exports.requestWithdrawal = async (req, res) => {
             });
         }
 
+        // Check minimum withdrawal amount (minimum $3: $1 + $2 fee)
+        if (amount < 3) {
+            return res.status(400).json({
+                success: false,
+                message: 'Minimum withdrawal amount is $3 (includes $2 processing fee)'
+            });
+        }
+
+
         if (!withdrawalMethod || !['bank', 'wallet'].includes(withdrawalMethod)) {
             return res.status(400).json({
                 success: false,
@@ -118,6 +128,10 @@ exports.requestWithdrawal = async (req, res) => {
                 kycRequired: true
             });
         }
+
+        // Calculate fee and net amount
+        const totalDeduction = amount; // Full amount to deduct from balance
+        const amountToReceive = amount - WITHDRAWAL_FEE; // Amount user receives
 
         // Check available balance
         if (amount > ibConfig.IBbalance) {
@@ -148,7 +162,9 @@ exports.requestWithdrawal = async (req, res) => {
         const withdrawalData = {
             userId,
             ibConfigurationId: ibConfig._id,
-            amount,
+            amount: totalDeduction, // Store full amount
+            amountToReceive: amountToReceive, // Store net amount
+            processingFee: WITHDRAWAL_FEE, // Store fee
             withdrawalMethod,
             status: 'pending'
         };
@@ -167,6 +183,8 @@ exports.requestWithdrawal = async (req, res) => {
             withdrawal: {
                 _id: withdrawal._id,
                 amount: withdrawal.amount,
+                amountToReceive: withdrawal.amountToReceive,
+                processingFee: withdrawal.processingFee,
                 withdrawalMethod: withdrawal.withdrawalMethod,
                 status: withdrawal.status,
                 createdAt: withdrawal.createdAt

@@ -85,6 +85,27 @@ exports.createWithdrawal = async (req, res, next) => {
             });
         }
 
+        // Add withdrawal fee validation
+        const WITHDRAWAL_FEE = 2;
+        if (amount < 3) {  // Minimum $1 + $2 fee
+            return res.status(400).json({
+                success: false,
+                message: 'Minimum withdrawal amount is $3 (includes $2 processing fee)'
+            });
+        }
+
+        // Calculate actual amount to be deducted from account
+        const totalDeduction = amount; // Full amount including fee
+        const amountToReceive = amount - WITHDRAWAL_FEE;
+
+        // Check if amount is less than or equal to account balance
+        if (totalDeduction > account.balance) {  // Changed from amount to totalDeduction
+            return res.status(400).json({
+                success: false,
+                message: 'Withdrawal amount exceeds available balance'
+            });
+        }
+
         // Check if amount is less than or equal to account balance
         if (amount > account.balance) {
             return res.status(400).json({
@@ -99,7 +120,9 @@ exports.createWithdrawal = async (req, res, next) => {
             account: accountId,
             accountNumber,
             accountType,
-            amount,
+            amount: totalDeduction,  // Store full amount
+            amountToReceive: amountToReceive,  // Store amount user will receive
+            processingFee: WITHDRAWAL_FEE,  // Store the fee
             paymentMethod,
             bankDetails: paymentMethod === 'bank' ? bankDetails : undefined,
             eWalletDetails: ['usdt', 'ethereum', 'bitcoin', 'tron', 'skrill', 'neteller'].includes(paymentMethod) ? eWalletDetails : undefined,
