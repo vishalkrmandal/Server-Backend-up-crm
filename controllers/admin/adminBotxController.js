@@ -1,5 +1,6 @@
 const Botx = require('../../models/Botx');
 const BotxMaster = require('../../models/BotxMaster');
+const User = require('../../models/User');
 const Account = require('../../models/client/Account');
 const BotxIncentive = require('../../models/BotxIncentive');
 const axios = require('axios');
@@ -153,8 +154,20 @@ exports.approveBotxRequest = async (req, res) => {
             });
         }
 
-        // Get master account owner (the user who created the master account)
-        const masterAccountOwner = await User.findById(masterAccount.createdBy);
+        // Get the user who owns the master MT5 account from Account table
+        const masterMT5Account = await Account.findOne({
+            mt5Account: masterAccount.masterAccount  // masterAccount.masterAccount is '251206472'
+        });
+
+        if (!masterMT5Account) {
+            return res.status(404).json({
+                success: false,
+                message: 'Master MT5 account not found in accounts table'
+            });
+        }
+
+        // Get the user who owns this MT5 account
+        const masterAccountOwner = await User.findById(masterMT5Account.user);
 
         if (!masterAccountOwner) {
             return res.status(404).json({

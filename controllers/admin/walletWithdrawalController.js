@@ -1,12 +1,11 @@
+// Backend\controllers\admin\walletWithdrawalController.js
+
 const WalletWithdrawal = require('../../models/WalletWithdrawal');
 const Wallet = require('../../models/Wallet');
 const User = require('../../models/User');
 const DepositIncentive = require('../../models/DepositIncentive');
 const Account = require('../../models/client/Account');
 const BotxIncentive = require('../../models/BotxIncentive');
-
-
-
 
 
 // @desc    Get all wallet withdrawal requests

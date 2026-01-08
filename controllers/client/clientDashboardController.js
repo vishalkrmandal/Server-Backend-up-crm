@@ -1,6 +1,7 @@
 // Backend/controllers/client/dashboardController.js
 const User = require('../../models/User');
 const Account = require('../../models/client/Account');
+const Profile = require('../../models/client/Profile');
 const Deposit = require('../../models/Deposit');
 const Withdrawal = require('../../models/Withdrawal');
 const Transfer = require('../../models/client/Transfer');
@@ -8,6 +9,52 @@ const mongoose = require('mongoose');
 // Get commission statistics
 const IBCommission = require('../../models/IBCommission');
 const IBWithdrawal = require('../../models/IBWithdrawal');
+
+
+
+
+
+// @desc    Get user profile details for wallet withdrawal
+// @route   GET /api/wallet/profile-details
+// @access  Private (Client)
+const getProfileDetails = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        // Get user's profile with bank and wallet details
+        const profile = await Profile.findOne({ user: userId });
+        const user = await User.findById(userId, 'firstname lastname email');
+
+        if (!profile) {
+            console.warn(`Profile not found for user: ${userId}`);
+        }
+
+        const profileData = {
+            user: {
+                firstname: user.firstname,
+                lastname: user.lastname,
+                email: user.email
+            },
+            bankDetails: profile?.bankDetails || {},
+            walletDetails: profile?.walletDetails || {},
+            profileIncomplete: !profile
+        };
+
+        res.status(200).json({
+            success: true,
+            profile: profileData,
+            ...((!profile) && { warning: 'Profile not found. Please complete your profile to enable withdrawals.' })
+        });
+
+    } catch (error) {
+        console.error('Get Profile Details error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'An error occurred while fetching profile details.'
+        });
+    }
+};
+
 
 /**
  * Get dashboard overview statistics
@@ -333,4 +380,5 @@ module.exports = {
     getRecentTransactions,
     getActiveAccounts,
     getAccountPerformance,
+    getProfileDetails
 };

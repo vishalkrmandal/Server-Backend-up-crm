@@ -6,7 +6,8 @@ const {
     getRecentTransactions,
     getActiveAccounts,
     getAccountPerformance,
-    getIBCommissionStats
+    getIBCommissionStats,
+    getProfileDetails
     // getTransactionHistory,
     // getAccountDetails
 } = require('../../controllers/client/clientDashboardController');
@@ -34,6 +35,11 @@ router.get('/accounts', getActiveAccounts);
 // @desc    Get account performance data
 // @access  Private (Client)
 router.get('/performance', getAccountPerformance);
+
+// @route   GET /api/client/dashboard/profile-details
+// @desc    Get user profile details for kyc details
+// @access  Private (Client)
+router.get('/profile-details', getProfileDetails);
 
 
 module.exports = router;
