@@ -7,18 +7,19 @@ const IBAdminConfiguration = require('../models/admin/IBAdminConfiguration');
 const IBClosedTrade = require('../models/IBClosedTrade');
 const IBCommission = require('../models/IBCommission');
 const Group = require('../models/Group');
+const { metaApi } = require('../api/metaApi');
 require('dotenv').config();
 
 // Helper function to fetch trades from external API
 const fetchClosedTrades = async (managerIndex, startTime, endTime) => {
     try {
-        const response = await axios.get(`${process.env.MT5_API_URL}/GetCloseTradeAllUsers`, {
+        const response = await metaApi.get(`/GetCloseTradeAllUsers`, {
             params: {
                 Manager_Index: managerIndex,
                 StartTime: startTime,
                 EndTime: endTime
             },
-            timeout: 30000
+            // timeout: 30000
         });
         return response.data;
     } catch (error) {
