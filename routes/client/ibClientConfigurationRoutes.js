@@ -27,7 +27,6 @@ router.get('/tree', protect, authorize('client'), getIBTree);
 
 router.get('/user/partners-accounts', protect, authorize('client', 'admin'), getPartnersAccounts);
 
-
 router.get('/dashboard/tier/:tier', protect, authorize('client'), getIBDashboardByTier);
 router.get('/available-tiers', protect, authorize('client'), getAvailableTiers);
 
