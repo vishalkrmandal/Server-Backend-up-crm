@@ -2,6 +2,10 @@
 
 const Withdrawal = require('../../models/Withdrawal');
 const Account = require('../../models/client/Account');
+const Deposit = require('../../models/Deposit');
+const User = require('../../models/User');
+const { metaApi } = require('../../api/metaApi');
+
 const axios = require('axios');
 require('dotenv').config();
 
@@ -41,8 +45,28 @@ exports.createWithdrawal = async (req, res, next) => {
             });
         }
 
-        const checkTradesUrl = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${process.env.Manager_Index}&MT5Accont=${account.mt5Account}`;
-        const tradesResponse = await axios.get(checkTradesUrl);
+        // Check if there's already a pending withdrawal for this MT5 account
+        // const existingPendingWithdrawal = await Withdrawal.findOne({
+        //     account: accountId,
+        //     status: 'Pending'
+        // });
+
+        // if (existingPendingWithdrawal) {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: 'You already have a pending withdrawal request for this account. Please wait for it to be processed.',
+        //         hasPendingWithdrawal: true
+        //     });
+        // }
+
+        // const checkTradesUrl = `${process.env.MT5_API_URL}/GetOpenTradeByAccount?Manager_Index=${process.env.Manager_Index}&MT5Accont=${account.mt5Account}`;
+        const tradesResponse = await metaApi.get(`/GetOpenTradeByAccount`, {
+            params: {
+                Manager_Index: process.env.Manager_Index,
+                MT5Accont: account.mt5Account
+            }
+        });
+
 
         // If trades are found (not error status), prevent withdrawal
         if (tradesResponse.data.status !== 'error') {
