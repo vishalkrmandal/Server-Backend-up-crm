@@ -1,5 +1,7 @@
-// Backend/services/tradeSyncService.js - Updated with balance management
+// Backend/services/tradeSyncService.js - COMPLETE OPTIMIZED VERSION (FIXED)
 const axios = require('axios');
+const pLimit = require('p-limit');
+const os = require('os');
 const IBClosedTrades = require('../models/IBClosedTrade');
 const Account = require('../models/client/Account');
 const IBCommission = require('../models/IBCommission');
@@ -7,6 +9,7 @@ const IBClientConfiguration = require('../models/client/IBClientConfiguration');
 const IBAdminConfiguration = require('../models/admin/IBAdminConfiguration');
 const Group = require('../models/Group');
 const User = require('../models/User');
+const { metaApi } = require('../api/metaApi');
 require('dotenv').config();
 
 class TradeSyncService {
@@ -14,7 +17,15 @@ class TradeSyncService {
         this.isProcessing = false;
         this.lastSyncTime = new Date();
         this.managerIndexes = [parseInt(process.env.Manager_Index)];
-        this.apiBaseUrl = process.env.MT5_API_URL || 'https://api2.infoapi.biz/api/mt5';
+
+        // ✅ DYNAMIC: Auto-detect server capabilities
+        this.cpuCores = os.cpus().length;
+        this.totalMemory = os.totalmem();
+        this.freeMemory = os.freemem();
+
+        // ✅ MULTI-INSTANCE AWARE: Divide resources among instances
+        const estimatedInstances = parseInt(process.env.ESTIMATED_INSTANCES) || 12;
+        this.maxConcurrency = this.calculateMaxConcurrency(estimatedInstances);
 
         this.syncModes = {
             INITIAL_SETUP: 365,
@@ -23,11 +34,180 @@ class TradeSyncService {
         };
 
         this.currentSyncMode = 'INITIAL_SETUP';
+
+        // ✅ Turbo mode
+        this.turboMode = process.env.TURBO_MODE === 'true';
+        if (this.turboMode) {
+            this.maxConcurrency = Math.floor(this.maxConcurrency * 1.5);
+            console.log(`🔥 TURBO MODE ENABLED`);
+        }
+
+        // ✅ DYNAMIC: Calculate optimal chunk sizes
+        this.chunkSizes = this.calculateOptimalChunkSizes();
+
+        this.logServerInfo(estimatedInstances);
+    }
+
+    calculateMaxConcurrency(estimatedInstances) {
+        const coresPerInstance = Math.max(1, Math.floor(this.cpuCores / estimatedInstances));
+
+        if (coresPerInstance <= 1) {
+            return 2;
+        } else if (coresPerInstance <= 2) {
+            return 3;
+        } else {
+            return Math.floor(coresPerInstance * 1.5);
+        }
+    }
+
+    calculateOptimalChunkSizes() {
+        const freeGB = this.freeMemory / (1024 * 1024 * 1024);
+
+        let tradeChunkBase, commissionBatchBase;
+
+        if (freeGB < 1) {
+            tradeChunkBase = 500;
+            commissionBatchBase = 1000;
+        } else if (freeGB < 2) {
+            tradeChunkBase = 1000;
+            commissionBatchBase = 2000;
+        } else if (freeGB < 4) {
+            tradeChunkBase = 2000;
+            commissionBatchBase = 5000;
+        } else {
+            tradeChunkBase = 5000;
+            commissionBatchBase = 10000;
+        }
+
+        return {
+            small: Math.floor(tradeChunkBase * 0.4),
+            medium: Math.floor(tradeChunkBase * 0.6),
+            large: tradeChunkBase,
+            ultraLarge: Math.floor(tradeChunkBase * 1.5),
+            commissionSmall: Math.floor(commissionBatchBase * 0.25),
+            commissionMedium: Math.floor(commissionBatchBase * 0.5),
+            commissionLarge: commissionBatchBase,
+            commissionUltra: Math.floor(commissionBatchBase * 1.5)
+        };
+    }
+
+    logServerInfo(estimatedInstances) {
+        const memoryGB = (this.totalMemory / (1024 * 1024 * 1024)).toFixed(2);
+        const freeGB = (this.freeMemory / (1024 * 1024 * 1024)).toFixed(2);
+        const usedGB = (memoryGB - freeGB).toFixed(2);
+
+        console.log('\n🚀 ═══════════════════════════════════════════════════');
+        console.log('🚀 TradeSyncService initialized (DYNAMIC MODE)');
+        console.log('🚀 ═══════════════════════════════════════════════════');
+        console.log(`📊 Server Specs:`);
+        console.log(`   • CPU Cores: ${this.cpuCores} (shared with ${estimatedInstances} instances)`);
+        console.log(`   • Total Memory: ${memoryGB} GB`);
+        console.log(`   • Used Memory: ${usedGB} GB`);
+        console.log(`   • Free Memory: ${freeGB} GB`);
+        console.log(`   • Max Concurrency: ${this.maxConcurrency} threads`);
+        console.log(`   • Turbo Mode: ${this.turboMode ? 'ENABLED' : 'DISABLED'}`);
+        console.log(`📦 Chunk Sizes:`);
+        console.log(`   • Small: ${this.chunkSizes.small} trades`);
+        console.log(`   • Medium: ${this.chunkSizes.medium} trades`);
+        console.log(`   • Large: ${this.chunkSizes.large} trades`);
+        console.log('🚀 ═══════════════════════════════════════════════════\n');
+    }
+
+    getAdaptiveConfig(tradeCount) {
+        const baseConcurrency = Math.max(1, Math.floor(this.maxConcurrency * 0.5));
+        const midConcurrency = Math.max(2, Math.floor(this.maxConcurrency * 0.75));
+        const maxConcurrency = this.maxConcurrency;
+
+        if (tradeCount <= 10) {
+            return {
+                useChunking: false,
+                useBulkCommissions: false,
+                useDetailedLogs: true,
+                concurrency: 1,
+                strategy: 'sequential',
+                description: 'Sequential with logs (1-10 trades)'
+            };
+        } else if (tradeCount <= 100) {
+            return {
+                useChunking: false,
+                useBulkCommissions: true,
+                useDetailedLogs: true,
+                concurrency: baseConcurrency,
+                commissionBatchSize: this.chunkSizes.commissionSmall,
+                strategy: 'small-bulk',
+                description: 'Small bulk with logs (11-100 trades)'
+            };
+        } else if (tradeCount <= 1000) {
+            return {
+                useChunking: false,
+                useBulkCommissions: true,
+                useDetailedLogs: false,
+                concurrency: midConcurrency,
+                commissionBatchSize: this.chunkSizes.commissionMedium,
+                strategy: 'medium-bulk',
+                description: 'Medium bulk (101-1K trades)'
+            };
+        } else if (tradeCount <= 10000) {
+            return {
+                useChunking: true,
+                useBulkCommissions: true,
+                useDetailedLogs: false,
+                concurrency: midConcurrency,
+                tradeChunkSize: this.chunkSizes.small,
+                commissionBatchSize: this.chunkSizes.commissionMedium,
+                strategy: 'chunked',
+                description: 'Chunked processing (1K-10K trades)'
+            };
+        } else if (tradeCount <= 50000) {
+            return {
+                useChunking: true,
+                useBulkCommissions: true,
+                useDetailedLogs: false,
+                concurrency: maxConcurrency,
+                tradeChunkSize: this.chunkSizes.medium,
+                commissionBatchSize: this.chunkSizes.commissionLarge,
+                strategy: 'large-chunked',
+                description: 'Large-scale chunked (10K-50K trades)'
+            };
+        } else if (tradeCount <= 200000) {
+            return {
+                useChunking: true,
+                useBulkCommissions: true,
+                useDetailedLogs: false,
+                concurrency: maxConcurrency,
+                tradeChunkSize: this.chunkSizes.large,
+                commissionBatchSize: this.chunkSizes.commissionUltra,
+                strategy: 'ultra-large',
+                description: 'Ultra-large chunked (50K-200K trades)'
+            };
+        } else {
+            return {
+                useChunking: true,
+                useBulkCommissions: true,
+                useDetailedLogs: false,
+                concurrency: maxConcurrency,
+                tradeChunkSize: this.chunkSizes.ultraLarge,
+                commissionBatchSize: this.chunkSizes.commissionUltra,
+                strategy: 'mega-scale',
+                description: 'Mega-scale chunked (200K+ trades)'
+            };
+        }
+    }
+
+    getRecommendedPoolSize() {
+        const recommended = (this.maxConcurrency * 2) + 10;
+        return {
+            maxPoolSize: Math.min(recommended, 50),
+            minPoolSize: Math.max(Math.floor(this.maxConcurrency * 0.5), 5)
+        };
     }
 
     async startAutoSync() {
         console.log('🔄 Starting automated trade sync service...');
         console.log(`📅 Current sync mode: ${this.currentSyncMode}`);
+
+        const poolSize = this.getRecommendedPoolSize();
+        console.log(`💡 Recommended MongoDB pool: max=${poolSize.maxPoolSize}, min=${poolSize.minPoolSize}`);
 
         await this.syncTrades();
 
@@ -61,12 +241,17 @@ class TradeSyncService {
 
         this.isProcessing = true;
         const batchId = `batch_${Date.now()}`;
+        const startTime = Date.now();
 
         try {
             console.log('🔄 Starting trade sync at:', new Date().toISOString());
             console.log(`📅 Sync mode: ${this.currentSyncMode}`);
 
-            const accounts = await Account.find({}).populate('user', 'firstname lastname email');
+            const accounts = await Account.find({})
+                .select('mt5Account user groupName')
+                .populate('user', 'firstname lastname email')
+                .lean();
+
             const validMT5Accounts = accounts.map(acc => acc.mt5Account);
 
             if (validMT5Accounts.length === 0) {
@@ -90,24 +275,46 @@ class TradeSyncService {
 
             if (allNewTrades.length === 0) {
                 console.log('✅ No new trades found');
+            } else {
+                console.log(`📈 Found ${allNewTrades.length} potential new trades`);
+            }
+
+            const unprocessedTrades = await IBClosedTrades.find({
+                commissionProcessed: false
+            }).lean();
+
+            if (unprocessedTrades.length > 0) {
+                console.log(`📊 Found ${unprocessedTrades.length} unprocessed trades from previous runs`);
+            }
+
+            let storedTrades = [];
+            if (allNewTrades.length > 0) {
+                storedTrades = await this.processAndStoreTradesBulk(allNewTrades);
+            }
+
+            const allTradesToProcess = [...storedTrades, ...unprocessedTrades];
+
+            if (allTradesToProcess.length === 0) {
+                console.log('✅ No trades to process');
                 return;
             }
 
-            console.log(`📈 Found ${allNewTrades.length} potential new trades`);
-
-            const storedTrades = await this.processAndStoreTrades(allNewTrades);
-
             if (storedTrades.length > 0) {
                 console.log(`💾 Stored ${storedTrades.length} new trades`);
-                await this.calculateCommissions(storedTrades, batchId);
+            }
 
-                if (this.currentSyncMode === 'INITIAL_SETUP' && storedTrades.length < 100) {
-                    console.log('💡 Consider switching to regular sync mode with: tradeSyncService.switchToRegularSync()');
-                }
+            await this.calculateCommissions(allTradesToProcess, batchId, accounts);
+
+            if (this.currentSyncMode === 'INITIAL_SETUP' && storedTrades.length < 100) {
+                console.log('💡 Consider switching to regular sync mode with: tradeSyncService.switchToRegularSync()');
             }
 
             this.lastSyncTime = new Date();
+            const duration = ((Date.now() - startTime) / 1000).toFixed(2);
+            const throughput = (allTradesToProcess.length / duration).toFixed(0);
+
             console.log('✅ Trade sync completed successfully');
+            console.log(`⏱️  Duration: ${duration}s | Throughput: ${throughput} trades/sec`);
 
         } catch (error) {
             console.error('❌ Trade sync error:', error);
@@ -140,7 +347,7 @@ class TradeSyncService {
             const startTimeStr = this.formatDateForAPI(startTime);
             const endTimeStr = this.formatDateForAPI(endTime);
 
-            const url = `${this.apiBaseUrl}/GetCloseTradeAllUsers`;
+            const url = `/GetCloseTradeAllUsers`;
             const params = {
                 Manager_Index: managerIndex,
                 StartTime: startTimeStr,
@@ -150,9 +357,8 @@ class TradeSyncService {
             console.log(`📡 Fetching trades from API for Manager ${managerIndex}...`);
             console.log(`📅 Time range: ${startTimeStr} to ${endTimeStr} (${daysToFetch} days - ${this.currentSyncMode} mode)`);
 
-            const response = await axios.get(url, {
+            const response = await metaApi.get(url, {
                 params,
-                timeout: 30000
             });
 
             if (response.data && Array.isArray(response.data)) {
@@ -168,108 +374,499 @@ class TradeSyncService {
     }
 
     formatDateForAPI(date) {
-        return date.toISOString()
-            .replace('T', ' ')
-            .replace(/\.\d{3}Z$/, '');
+        return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '');
     }
 
-    async processAndStoreTrades(apiTrades) {
-        const storedTrades = [];
+    async processAndStoreTradesBulk(apiTrades) {
+        console.time('⏱️  Process & Store Trades');
 
-        for (const apiTrade of apiTrades) {
-            try {
-                const existingTrade = await IBClosedTrades.findOne({
-                    positionId: apiTrade.PositionId.toString()
-                });
+        try {
+            const positionIds = apiTrades.map(trade => trade.PositionId.toString());
 
-                if (existingTrade) {
-                    continue;
-                }
+            const existingTrades = await IBClosedTrades.find({
+                positionId: { $in: positionIds }
+            }).select('positionId').lean();
 
-                const tradeData = {
-                    mt5Account: apiTrade.MT5Account.toString(),
-                    positionId: apiTrade.PositionId.toString(),
-                    ticket: apiTrade.Ticket.toString(),
-                    symbol: apiTrade.Symbol,
-                    openTime: this.parseAPIDate(apiTrade.Open_Time),
-                    closeTime: this.parseAPIDate(apiTrade.Close_Time),
-                    openPrice: parseFloat(apiTrade.Open_Price),
-                    closePrice: parseFloat(apiTrade.Close_Price),
-                    profit: parseFloat(apiTrade.Profit),
-                    volume: parseFloat(apiTrade.Lot),
-                    commission: parseFloat(apiTrade.Commission || 0),
-                    swap: parseFloat(apiTrade.Swap || 0),
-                    comment: apiTrade.Comment || '',
-                    stopLoss: parseFloat(apiTrade.Stop_Loss || 0),
-                    targetPrice: parseFloat(apiTrade.Target_Price || 0),
-                    taxes: parseFloat(apiTrade.Taxes || 0),
-                    oBSFlag: parseInt(apiTrade.oBSFlag || 0),
-                    uPosStatus: parseInt(apiTrade.uPosStatus || 0),
-                    uTradeFlag: parseInt(apiTrade.uTradeFlag || 0),
-                    timestamp: parseInt(apiTrade.Timestamp),
-                    openTimeSec: parseInt(apiTrade.Open_Time_Sec),
-                    commissionProcessed: false
-                };
+            const existingPositionIds = new Set(existingTrades.map(t => t.positionId));
 
-                const savedTrade = await IBClosedTrades.create(tradeData);
-                storedTrades.push(savedTrade);
+            console.log(`📊 Existing trades: ${existingPositionIds.size} / ${apiTrades.length}`);
 
-                console.log(`💾 Stored trade: ${savedTrade.symbol} - ${savedTrade.mt5Account} - $${savedTrade.profit}`);
+            const newTrades = apiTrades.filter(
+                trade => !existingPositionIds.has(trade.PositionId.toString())
+            );
 
-            } catch (error) {
-                console.error('❌ Error processing trade:', error);
+            if (newTrades.length === 0) {
+                console.log('✅ No new trades to store (all already exist)');
+                console.timeEnd('⏱️  Process & Store Trades');
+                return [];
             }
-        }
 
-        return storedTrades;
+            console.log(`💾 Preparing ${newTrades.length} new trades for BULK INSERT`);
+
+            const tradeDocuments = newTrades.map(apiTrade => ({
+                mt5Account: apiTrade.MT5Account.toString(),
+                positionId: apiTrade.PositionId.toString(),
+                ticket: apiTrade.Ticket.toString(),
+                symbol: apiTrade.Symbol,
+                openTime: this.parseAPIDate(apiTrade.Open_Time),
+                closeTime: this.parseAPIDate(apiTrade.Close_Time),
+                openPrice: parseFloat(apiTrade.Open_Price),
+                closePrice: parseFloat(apiTrade.Close_Price),
+                profit: parseFloat(apiTrade.Profit),
+                volume: parseFloat(apiTrade.Lot),
+                commission: parseFloat(apiTrade.Commission || 0),
+                swap: parseFloat(apiTrade.Swap || 0),
+                comment: apiTrade.Comment || '',
+                stopLoss: parseFloat(apiTrade.Stop_Loss || 0),
+                targetPrice: parseFloat(apiTrade.Target_Price || 0),
+                taxes: parseFloat(apiTrade.Taxes || 0),
+                oBSFlag: parseInt(apiTrade.oBSFlag || 0),
+                uPosStatus: parseInt(apiTrade.uPosStatus || 0),
+                uTradeFlag: parseInt(apiTrade.uTradeFlag || 0),
+                timestamp: parseInt(apiTrade.Timestamp),
+                openTimeSec: parseInt(apiTrade.Open_Time_Sec),
+                commissionProcessed: false
+            }));
+
+            const storedTrades = await IBClosedTrades.insertMany(tradeDocuments, { ordered: false });
+
+            console.log(`✅ Successfully stored ${storedTrades.length} trades via BULK INSERT`);
+            console.timeEnd('⏱️  Process & Store Trades');
+
+            return storedTrades;
+
+        } catch (error) {
+            if (error.code === 11000 && error.insertedDocs) {
+                console.log(`⚠️  Partial insert: ${error.insertedDocs.length} trades stored (duplicates skipped)`);
+                console.timeEnd('⏱️  Process & Store Trades');
+                return error.insertedDocs;
+            }
+            console.error('❌ Error in bulk trade processing:', error.message);
+            console.timeEnd('⏱️  Process & Store Trades');
+            return [];
+        }
     }
 
     parseAPIDate(dateString) {
         const [datePart, timePart] = dateString.split(' ');
         const [year, month, day] = datePart.split('.');
-        const formattedDate = `${year}-${month}-${day} ${timePart}`;
-        return new Date(formattedDate);
+        return new Date(`${year}-${month}-${day} ${timePart}`);
     }
 
-    async calculateCommissions(trades, batchId) {
-        console.log(`💰 Calculating commissions for ${trades.length} trades...`);
+    async calculateCommissions(trades, batchId, accounts) {
+        const tradeCount = trades.length;
+        const config = this.getAdaptiveConfig(tradeCount);
 
-        const balanceUpdates = new Map(); // To batch balance updates
+        console.log(`💰 Calculating commissions for ${tradeCount} trades...`);
+        if (!config.useDetailedLogs) {
+            console.log(`⚙️  Strategy: ${config.description}`);
+        }
+        console.time('⏱️  Commission Calculation');
 
-        for (const trade of trades) {
-            try {
-                console.log(`🔄 Processing trade ${trade._id} for MT5 account: ${trade.mt5Account}`);
-                const commissions = await this.processTradeCommissions(trade, batchId);
+        const accountMap = new Map();
+        accounts.forEach(acc => accountMap.set(acc.mt5Account, acc));
 
-                // Collect balance updates
-                if (commissions && commissions.length > 0) {
-                    for (const commission of commissions) {
-                        const ibConfigId = commission.ibConfigurationId.toString();
-                        if (!balanceUpdates.has(ibConfigId)) {
-                            balanceUpdates.set(ibConfigId, 0);
+        console.log('📥 Pre-loading reference data...');
+        const [groups, adminConfigs, ibConfigs] = await Promise.all([
+            Group.find({}).lean(),
+            IBAdminConfiguration.find({}).lean(),
+            IBClientConfiguration.find({}).populate('userId', 'firstname lastname email').lean()
+        ]);
+
+        const groupMap = new Map(groups.map(g => [g.value, g]));
+        const adminConfigMap = new Map();
+        adminConfigs.forEach(ac => {
+            const key = `${ac.groupId}_${ac.level}`;
+            adminConfigMap.set(key, ac);
+        });
+
+        // ✅ FIXED: Create map using _id instead of userId._id
+        const ibConfigMap = new Map();
+        ibConfigs.forEach(config => {
+            ibConfigMap.set(config._id.toString(), config);
+        });
+
+        console.log(`📊 Loaded: ${groups.length} groups, ${adminConfigs.length} admin configs, ${ibConfigs.length} IB configs`);
+
+        const balanceUpdates = new Map();
+        const allProcessedTradeIds = [];
+        let totalCommissionsCreated = 0;
+
+        if (!config.useChunking) {
+            // ===== SIMPLE MODE =====
+            const limit = pLimit(config.concurrency);
+
+            const promises = trades.map(trade =>
+                limit(async () => {
+                    try {
+                        if (config.useDetailedLogs) {
+                            console.log(`🔄 Processing trade ${trade._id} for MT5 account: ${trade.mt5Account}`);
                         }
-                        balanceUpdates.set(ibConfigId, balanceUpdates.get(ibConfigId) + commission.commissionAmount);
-                    }
-                }
 
-                await IBClosedTrades.findByIdAndUpdate(trade._id, {
-                    commissionProcessed: true,
-                    processedAt: new Date()
+                        const account = accountMap.get(trade.mt5Account);
+                        if (!account || !account.user) {
+                            if (config.useDetailedLogs) {
+                                console.log(`⚠️ No account/user found for MT5 account: ${trade.mt5Account}`);
+                            }
+                            return null;
+                        }
+
+                        if (config.useDetailedLogs) {
+                            console.log(`👤 Found account for user: ${account.user.email}, group: ${account.groupName}`);
+                        }
+
+                        // ✅ FIXED: Find by userId instead of _id
+                        let clientIBConfig = null;
+                        for (const [id, config] of ibConfigMap) {
+                            if (config.userId._id.toString() === account.user._id.toString()) {
+                                clientIBConfig = config;
+                                break;
+                            }
+                        }
+
+                        if (!clientIBConfig) {
+                            if (config.useDetailedLogs) {
+                                console.log(`⚠️ No IB configuration found for user: ${account.user.email}`);
+                            }
+                            return null;
+                        }
+
+                        if (config.useDetailedLogs) {
+                            console.log(`🔗 Found IB config for user: ${account.user.email}, level: ${clientIBConfig.level}, parent: ${clientIBConfig.parent ? 'Yes' : 'No'}`);
+                            console.log(`🔍 Building hierarchy chain starting from user ID: ${clientIBConfig.userId._id}`);
+                        }
+
+                        const hierarchy = this.getHierarchyChainOptimized(clientIBConfig, ibConfigMap, config.useDetailedLogs);
+
+                        if (hierarchy.length === 0) {
+                            if (config.useDetailedLogs) {
+                                console.log(`⚠️ No hierarchy found for user: ${account.user.email} (this user is likely at the top level with no parents)`);
+                            }
+                            return null;
+                        }
+
+                        if (config.useDetailedLogs) {
+                            console.log(`🔗 Processing hierarchy chain of ${hierarchy.length} levels for user: ${account.user.email}`);
+                        }
+
+                        const group = groupMap.get(account.groupName);
+                        if (!group) {
+                            if (config.useDetailedLogs) {
+                                console.log(`⚠️ No group found for groupName: ${account.groupName}`);
+                            }
+                            return null;
+                        }
+
+                        if (config.useDetailedLogs) {
+                            console.log(`✅ Found group: ${group.name} (${group.value})`);
+                        }
+
+                        const createdCommissions = [];
+
+                        for (let i = 0; i < hierarchy.length; i++) {
+                            const ibConfig = hierarchy[i];
+                            const level = i + 1;
+
+                            if (config.useDetailedLogs) {
+                                console.log(`💰 Creating commission for level ${level}, IB: ${ibConfig.userId.email}`);
+                            }
+
+                            const adminConfigKey = `${group._id}_${level}`;
+                            const adminConfig = adminConfigMap.get(adminConfigKey);
+
+                            if (!adminConfig) {
+                                if (config.useDetailedLogs) {
+                                    console.log(`⚠️ No admin configuration found for group: ${group.name}, level: ${level}`);
+                                }
+                                continue;
+                            }
+
+                            if (config.useDetailedLogs) {
+                                console.log(`✅ Found admin config: Level ${adminConfig.level}, Bonus: $${adminConfig.bonusPerLot}/lot`);
+                            }
+
+                            const commissionAmount = adminConfig.bonusPerLot * trade.volume;
+
+                            if (config.useDetailedLogs) {
+                                console.log(`💵 Calculating commission: $${adminConfig.bonusPerLot} × ${trade.volume} lots = $${commissionAmount}`);
+                            }
+
+                            createdCommissions.push({
+                                tradeId: trade._id,
+                                clientId: account.user._id,
+                                clientMT5Account: trade.mt5Account,
+                                ibUserId: ibConfig.userId._id,
+                                ibConfigurationId: ibConfig._id,
+                                level,
+                                bonusPerLot: adminConfig.bonusPerLot,
+                                volume: trade.volume,
+                                commissionAmount,
+                                symbol: trade.symbol,
+                                profit: trade.profit,
+                                openTime: trade.openTime,
+                                closeTime: trade.closeTime,
+                                openPrice: trade.openPrice,
+                                closePrice: trade.closePrice,
+                                baseAmount: Math.abs(trade.profit),
+                                groupName: account.groupName,
+                                status: 'pending',
+                                batchId
+                            });
+
+                            const id = ibConfig._id.toString();
+                            balanceUpdates.set(id, (balanceUpdates.get(id) || 0) + commissionAmount);
+
+                            if (config.useDetailedLogs) {
+                                console.log(`💰 ✅ Created commission: $${commissionAmount.toFixed(4)} for ${ibConfig.userId.email} (Level ${level})`);
+                            }
+                        }
+
+                        if (config.useBulkCommissions) {
+                            return { tradeId: trade._id, commissions: createdCommissions };
+                        } else {
+                            for (const comm of createdCommissions) {
+                                try {
+                                    await IBCommission.create(comm);
+                                    totalCommissionsCreated++;
+                                } catch (error) {
+                                    if (error.code === 11000) {
+                                        if (config.useDetailedLogs) {
+                                            console.log(`ℹ️ Commission already exists (duplicate prevented)`);
+                                        }
+                                    } else {
+                                        console.error(`❌ Error creating commission:`, error.message);
+                                    }
+                                }
+                            }
+                            return { tradeId: trade._id, commissions: [] };
+                        }
+                    } catch (error) {
+                        console.error(`❌ Error processing trade ${trade._id}:`, error.message);
+                        return null;
+                    }
+                })
+            );
+
+            const results = (await Promise.all(promises)).filter(r => r !== null);
+
+            if (config.useBulkCommissions) {
+                const allCommissions = [];
+                results.forEach(r => {
+                    if (r.tradeId) allProcessedTradeIds.push(r.tradeId);
+                    if (r.commissions) allCommissions.push(...r.commissions);
                 });
 
-            } catch (error) {
-                console.error(`❌ Error calculating commission for trade ${trade._id}:`, error);
+                if (allCommissions.length > 0) {
+                    totalCommissionsCreated = await this.bulkInsertCommissionsInBatches(
+                        allCommissions,
+                        config.commissionBatchSize
+                    );
+                }
+            } else {
+                results.forEach(r => {
+                    if (r.tradeId) allProcessedTradeIds.push(r.tradeId);
+                });
+            }
+
+        } else {
+            // ===== CHUNKED MODE =====
+            const totalChunks = Math.ceil(tradeCount / config.tradeChunkSize);
+
+            for (let chunkIndex = 0; chunkIndex < tradeCount; chunkIndex += config.tradeChunkSize) {
+                const tradeChunk = trades.slice(
+                    chunkIndex,
+                    Math.min(chunkIndex + config.tradeChunkSize, tradeCount)
+                );
+                const currentChunk = Math.floor(chunkIndex / config.tradeChunkSize) + 1;
+
+                console.log(`🔄 Processing chunk ${currentChunk}/${totalChunks} (${tradeChunk.length} trades)`);
+
+                const limit = pLimit(config.concurrency);
+                const chunkCommissions = [];
+
+                const promises = tradeChunk.map(trade =>
+                    limit(async () => {
+                        try {
+                            const account = accountMap.get(trade.mt5Account);
+                            if (!account || !account.user) return null;
+
+                            // ✅ FIXED: Find by userId
+                            let clientIBConfig = null;
+                            for (const [id, config] of ibConfigMap) {
+                                if (config.userId._id.toString() === account.user._id.toString()) {
+                                    clientIBConfig = config;
+                                    break;
+                                }
+                            }
+
+                            if (!clientIBConfig) return null;
+
+                            const hierarchy = this.getHierarchyChainOptimized(clientIBConfig, ibConfigMap, false);
+                            if (hierarchy.length === 0) return null;
+
+                            const group = groupMap.get(account.groupName);
+                            if (!group) return null;
+
+                            for (let i = 0; i < hierarchy.length; i++) {
+                                const ibConfig = hierarchy[i];
+                                const level = i + 1;
+
+                                const adminConfigKey = `${group._id}_${level}`;
+                                const adminConfig = adminConfigMap.get(adminConfigKey);
+                                if (!adminConfig) continue;
+
+                                const commissionAmount = adminConfig.bonusPerLot * trade.volume;
+
+                                chunkCommissions.push({
+                                    tradeId: trade._id,
+                                    clientId: account.user._id,
+                                    clientMT5Account: trade.mt5Account,
+                                    ibUserId: ibConfig.userId._id,
+                                    ibConfigurationId: ibConfig._id,
+                                    level,
+                                    bonusPerLot: adminConfig.bonusPerLot,
+                                    volume: trade.volume,
+                                    commissionAmount,
+                                    symbol: trade.symbol,
+                                    profit: trade.profit,
+                                    openTime: trade.openTime,
+                                    closeTime: trade.closeTime,
+                                    openPrice: trade.openPrice,
+                                    closePrice: trade.closePrice,
+                                    baseAmount: Math.abs(trade.profit),
+                                    groupName: account.groupName,
+                                    status: 'pending',
+                                    batchId
+                                });
+
+                                const id = ibConfig._id.toString();
+                                balanceUpdates.set(id, (balanceUpdates.get(id) || 0) + commissionAmount);
+                            }
+
+                            return trade._id;
+                        } catch (error) {
+                            console.error(`❌ Error processing trade ${trade._id}:`, error.message);
+                            return null;
+                        }
+                    })
+                );
+
+                const chunkTradeIds = (await Promise.all(promises)).filter(id => id !== null);
+                allProcessedTradeIds.push(...chunkTradeIds);
+
+                console.log(`✅ Chunk prepared: ${chunkCommissions.length} commissions`);
+
+                if (chunkCommissions.length > 0) {
+                    const inserted = await this.bulkInsertCommissionsInBatches(
+                        chunkCommissions,
+                        config.commissionBatchSize
+                    );
+                    totalCommissionsCreated += inserted;
+                }
+
+                chunkCommissions.length = 0;
+
+                if (currentChunk % 5 === 0 || currentChunk === totalChunks) {
+                    const progress = ((allProcessedTradeIds.length / tradeCount) * 100).toFixed(1);
+                    console.log(`📈 Progress: ${allProcessedTradeIds.length}/${tradeCount} (${progress}%)`);
+                }
             }
         }
 
-        // Update IB balances in batch
-        await this.updateIBBalances(balanceUpdates);
+        console.log(`✅ Total: ${totalCommissionsCreated} commissions created from ${allProcessedTradeIds.length} trades`);
 
-        // Confirm commission statuses in batch
+        if (allProcessedTradeIds.length > 0) {
+            if (allProcessedTradeIds.length <= 100) {
+                await IBClosedTrades.updateMany(
+                    { _id: { $in: allProcessedTradeIds } },
+                    { commissionProcessed: true, processedAt: new Date() }
+                );
+            } else {
+                const UPDATE_CHUNK_SIZE = 10000;
+                for (let i = 0; i < allProcessedTradeIds.length; i += UPDATE_CHUNK_SIZE) {
+                    const idsChunk = allProcessedTradeIds.slice(i, Math.min(i + UPDATE_CHUNK_SIZE, allProcessedTradeIds.length));
+                    await IBClosedTrades.updateMany(
+                        { _id: { $in: idsChunk } },
+                        { commissionProcessed: true, processedAt: new Date() }
+                    );
+                }
+            }
+            console.log(`✅ Updated ${allProcessedTradeIds.length} trade statuses`);
+        }
+
+        await this.updateIBBalances(balanceUpdates, config.useDetailedLogs);
         await this.confirmCommissions(batchId);
+
+        console.timeEnd('⏱️  Commission Calculation');
     }
 
-    async updateIBBalances(balanceUpdates) {
+    // ✅ FIXED: Hierarchy lookup by _id
+    getHierarchyChainOptimized(clientIBConfig, ibConfigMap, useDetailedLogs) {
+        const hierarchy = [];
+        let currentConfig = clientIBConfig;
+
+        while (currentConfig && currentConfig.parent) {
+            const parentId = currentConfig.parent.toString();
+            const parentConfig = ibConfigMap.get(parentId);
+
+            if (parentConfig) {
+                if (useDetailedLogs) {
+                    console.log(`📈 Found parent: ${parentConfig.userId.email}, level: ${parentConfig.level}`);
+                }
+                hierarchy.push(parentConfig);
+                currentConfig = parentConfig;
+            } else {
+                if (useDetailedLogs) {
+                    console.log(`⚠️ Parent config not found for ID: ${currentConfig.parent}`);
+                }
+                break;
+            }
+        }
+
+        if (useDetailedLogs) {
+            console.log(`📊 Final hierarchy chain length: ${hierarchy.length}`);
+        }
+
+        return hierarchy;
+    }
+
+    async bulkInsertCommissionsInBatches(commissions, batchSize) {
+        let totalInserted = 0;
+        const totalBatches = Math.ceil(commissions.length / batchSize);
+
+        for (let i = 0; i < commissions.length; i += batchSize) {
+            const batch = commissions.slice(i, Math.min(i + batchSize, commissions.length));
+            const currentBatch = Math.floor(i / batchSize) + 1;
+
+            try {
+                const result = await IBCommission.insertMany(batch, { ordered: false });
+                totalInserted += result.length;
+
+                if (totalBatches > 1) {
+                    console.log(`💾 Commission batch ${currentBatch}/${totalBatches}: ${result.length} inserted`);
+                }
+            } catch (error) {
+                if (error.code === 11000 && error.insertedDocs) {
+                    totalInserted += error.insertedDocs.length;
+                    if (totalBatches > 1) {
+                        console.log(`⚠️  Commission batch ${currentBatch}/${totalBatches}: ${error.insertedDocs.length} inserted (duplicates skipped)`);
+                    }
+                } else {
+                    console.error(`❌ Commission batch ${currentBatch} error:`, error.message);
+                }
+            }
+        }
+
+        if (totalBatches === 1) {
+            console.log(`✅ Bulk inserted ${totalInserted} commissions`);
+        }
+
+        return totalInserted;
+    }
+
+    async updateIBBalances(balanceUpdates, useDetailedLogs) {
+        if (balanceUpdates.size === 0) return;
+
         console.log(`💳 Updating IB balances for ${balanceUpdates.size} configurations...`);
 
         for (const [ibConfigId, amount] of balanceUpdates) {
@@ -281,7 +878,9 @@ class TradeSyncService {
                 );
 
                 if (result) {
-                    console.log(`💰 Added ${amount.toFixed(4)} to IB config ${ibConfigId} (New balance: ${result.IBbalance.toFixed(4)})`);
+                    if (useDetailedLogs) {
+                        console.log(`💰 Added ${amount.toFixed(4)} to IB config ${ibConfigId} (New balance: ${result.IBbalance.toFixed(4)})`);
+                    }
                 } else {
                     console.error(`❌ Failed to update balance for IB config ${ibConfigId} - config not found`);
                 }
@@ -289,12 +888,14 @@ class TradeSyncService {
                 console.error(`❌ Error updating balance for ${ibConfigId}:`, error);
             }
         }
+
+        console.log(`✅ Updated ${balanceUpdates.size} IB balances`);
     }
 
     async confirmCommissions(batchId) {
         try {
             const result = await IBCommission.updateMany(
-                { batchId: batchId, status: 'pending' },
+                { batchId, status: 'pending' },
                 { status: 'confirmed' }
             );
             console.log(`✅ Confirmed ${result.modifiedCount} commissions for batch ${batchId}`);
@@ -303,175 +904,25 @@ class TradeSyncService {
         }
     }
 
-    async processTradeCommissions(trade, batchId) {
-        const account = await Account.findOne({ mt5Account: trade.mt5Account })
-            .populate('user');
-
-        if (!account || !account.user) {
-            console.log(`⚠️ No account/user found for MT5 account: ${trade.mt5Account}`);
-            return [];
-        }
-
-        console.log(`👤 Found account for user: ${account.user.email}, group: ${account.groupName}`);
-
-        const clientIBConfig = await IBClientConfiguration.findOne({
-            userId: account.user._id
-        });
-
-        if (!clientIBConfig) {
-            console.log(`⚠️ No IB configuration found for user: ${account.user.email}`);
-            return [];
-        }
-
-        console.log(`🔗 Found IB config for user: ${account.user.email}, level: ${clientIBConfig.level}, parent: ${clientIBConfig.parent ? 'Yes' : 'No'}`);
-
-        const hierarchy = await this.getHierarchyChain(clientIBConfig);
-
-        if (hierarchy.length === 0) {
-            console.log(`⚠️ No hierarchy found for user: ${account.user.email} (this user is likely at the top level with no parents)`);
-            return [];
-        }
-
-        console.log(`🔗 Processing hierarchy chain of ${hierarchy.length} levels for user: ${account.user.email}`);
-
-        const createdCommissions = [];
-
-        for (let i = 0; i < hierarchy.length; i++) {
-            const ibConfig = hierarchy[i];
-            const level = i + 1;
-
-            try {
-                console.log(`💰 Creating commission for level ${level}, IB: ${ibConfig.userId.email}`);
-                const commission = await this.createCommissionRecord(
-                    trade,
-                    account,
-                    ibConfig,
-                    level,
-                    batchId
-                );
-                if (commission) {
-                    createdCommissions.push(commission);
-                }
-            } catch (error) {
-                console.error(`❌ Error creating commission record for level ${level}:`, error);
-            }
-        }
-
-        return createdCommissions;
-    }
-
-    async getHierarchyChain(clientIBConfig) {
-        const hierarchy = [];
-        let currentConfig = clientIBConfig;
-
-        console.log(`🔍 Building hierarchy chain starting from user ID: ${clientIBConfig.userId}`);
-
-        while (currentConfig && currentConfig.parent) {
-            const parentConfig = await IBClientConfiguration.findById(currentConfig.parent)
-                .populate('userId', 'firstname lastname email');
-
-            if (parentConfig) {
-                console.log(`📈 Found parent: ${parentConfig.userId.email}, level: ${parentConfig.level}`);
-                hierarchy.push(parentConfig);
-                currentConfig = parentConfig;
-            } else {
-                console.log(`⚠️ Parent config not found for ID: ${currentConfig.parent}`);
-                break;
-            }
-        }
-
-        console.log(`📊 Final hierarchy chain length: ${hierarchy.length}`);
-        return hierarchy;
-    }
-
-    async createCommissionRecord(trade, account, ibConfig, level, batchId) {
-        try {
-            const existingCommission = await IBCommission.findOne({
-                tradeId: trade._id,
-                ibUserId: ibConfig.userId._id,
-                level: level
-            });
-
-            if (existingCommission) {
-                console.log(`ℹ️ Commission already exists for trade ${trade._id}, IB ${ibConfig.userId.email}, level ${level}`);
-                return existingCommission;
-            }
-
-            console.log(`🔍 Looking for group with value: ${account.groupName}`);
-            const group = await Group.findOne({ value: account.groupName });
-
-            if (!group) {
-                console.log(`⚠️ No group found for groupName: ${account.groupName}`);
-                const allGroups = await Group.find({}, 'name value');
-                console.log(`📋 Available groups:`, allGroups.map(g => `${g.name} (${g.value})`));
-                return null;
-            }
-
-            console.log(`✅ Found group: ${group.name} (${group.value})`);
-
-            console.log(`🔍 Looking for admin config - Group ID: ${group._id}, Level: ${level}`);
-            const adminConfig = await IBAdminConfiguration.findOne({
-                groupId: group._id,
-                level: level
-            });
-
-            if (!adminConfig) {
-                console.log(`⚠️ No admin configuration found for group: ${group.name}, level: ${level}`);
-                const allAdminConfigs = await IBAdminConfiguration.find({ groupId: group._id });
-                console.log(`📋 Available admin configs for this group:`, allAdminConfigs.map(ac => `Level ${ac.level}: $${ac.bonusPerLot}/lot`));
-                return null;
-            }
-
-            console.log(`✅ Found admin config: Level ${adminConfig.level}, Bonus: $${adminConfig.bonusPerLot}/lot`);
-
-            const commissionAmount = adminConfig.bonusPerLot * trade.volume;
-
-            console.log(`💵 Calculating commission: $${adminConfig.bonusPerLot} × ${trade.volume} lots = $${commissionAmount}`);
-
-            const commissionData = {
-                tradeId: trade._id,
-                clientId: account.user._id,
-                clientMT5Account: trade.mt5Account,
-                ibUserId: ibConfig.userId._id,
-                ibConfigurationId: ibConfig._id,
-                level: level,
-                bonusPerLot: adminConfig.bonusPerLot,
-                volume: trade.volume,
-                commissionAmount: commissionAmount,
-                symbol: trade.symbol,
-                profit: trade.profit,
-                openTime: trade.openTime,
-                closeTime: trade.closeTime,
-                openPrice: trade.openPrice,
-                closePrice: trade.closePrice,
-                baseAmount: Math.abs(trade.profit),
-                groupName: account.groupName,
-                status: 'pending', // Changed to pending initially
-                batchId: batchId
-            };
-
-            const commission = await IBCommission.create(commissionData);
-
-            console.log(`💰 ✅ Created commission: $${commissionAmount.toFixed(4)} for ${ibConfig.userId.email} (Level ${level})`);
-
-            return commission;
-
-        } catch (error) {
-            if (error.code === 11000) {
-                console.log(`ℹ️ Commission already exists (duplicate prevented) for trade ${trade._id}, IB ${ibConfig.userId.email}, level ${level}`);
-                return null;
-            }
-            throw error;
-        }
-    }
-
     getSyncStatus() {
+        const poolSize = this.getRecommendedPoolSize();
+        const memoryGB = (this.totalMemory / (1024 * 1024 * 1024)).toFixed(2);
+        const freeGB = (this.freeMemory / (1024 * 1024 * 1024)).toFixed(2);
+
         return {
             isProcessing: this.isProcessing,
             lastSyncTime: this.lastSyncTime,
-            nextSyncIn: this.isProcessing ? 'Processing...' : '10 seconds',
+            nextSyncIn: this.isProcessing ? 'Processing...' : '30 seconds',
             syncMode: this.currentSyncMode,
-            daysRange: this.syncModes[this.currentSyncMode]
+            daysRange: this.syncModes[this.currentSyncMode],
+            serverSpecs: {
+                cpuCores: this.cpuCores,
+                totalMemoryGB: memoryGB,
+                freeMemoryGB: freeGB,
+                maxConcurrency: this.maxConcurrency,
+                turboMode: this.turboMode,
+                recommendedPoolSize: poolSize
+            }
         };
     }
 
