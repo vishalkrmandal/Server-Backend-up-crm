@@ -9,9 +9,9 @@ const Account = require('../models/client/Account');
 const User = require('../models/User');
 const Deposit = require('../models/Deposit');
 const Withdrawal = require('../models/Withdrawal');
-
-const BASE_URL = process.env.MT5_API_URL;                           // e.g. https://api.infoapi.biz/api/mt5
-const MANAGER_INDEX = process.env.Manager_Index || 4;
+const { metaApi } = require("../api/metaApi");
+// e.g. https://api.infoapi.biz/api/mt5
+const MANAGER_INDEX = process.env.Manager_Index;
 
 // Default window: from 2023-08-20 to end-of-today
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -60,10 +60,10 @@ const DEFAULT_WITHDRAWAL = {
         process.exit(1);
     }
 
-    if (!BASE_URL) {
-        console.error('❌ MT5_API_URL missing in .env');
-        process.exit(1);
-    }
+    // if (!BASE_URL) {
+    //     console.error('❌ MT5_API_URL missing in .env');
+    //     process.exit(1);
+    // }
 
     let totalAccounts = 0;
     let apiCalls = 0;
@@ -81,7 +81,7 @@ const DEFAULT_WITHDRAWAL = {
 
         for (const acc of accounts) {
             const mt5 = acc.mt5Account;
-            const url = `${BASE_URL}/TransactionHistory?Manager_Index=${encodeURIComponent(
+            const url = `/TransactionHistory?Manager_Index=${encodeURIComponent(
                 MANAGER_INDEX
             )}&MT5Accont=${encodeURIComponent(
                 mt5
@@ -91,7 +91,7 @@ const DEFAULT_WITHDRAWAL = {
 
             console.log(`\n🌐 [${++apiCalls}] Fetching transactions for MT5 ${mt5}`);
             try {
-                const { data } = await axios.get(url);
+                const { data } = await metaApi.get(url);
                 if (!Array.isArray(data)) {
                     console.error(`⚠️ Unexpected API response for MT5 ${mt5}:`, data);
                     apiErrors++;
