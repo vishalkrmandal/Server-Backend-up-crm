@@ -2,6 +2,7 @@
 
 const Account = require('../models/client/Account');
 const axios = require('axios');
+const { metaApi } = require('../api/metaApi')
 require('dotenv').config();
 
 class AccountSyncService {
@@ -95,18 +96,13 @@ class AccountSyncService {
 
             try {
                 const managerIndex = process.env.MANAGER_INDEX || '3'; // Get from env or default to 3
-                const apiUrl = `${process.env.MT5_API_URL}/GetUserInfoByAccounts`;
+                const apiUrl = `/GetUserInfoByAccounts`;
                 const requestData = {
                     Manager_Index: parseInt(managerIndex),
                     MT5Accounts: mt5AccountNumbers
                 };
 
-                const response = await axios.post(apiUrl, requestData, {
-                    // timeout: 30000,
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
+                const response = await metaApi.post(apiUrl, requestData);
 
                 // Update accounts in database immediately
                 if (response.data && Array.isArray(response.data)) {
