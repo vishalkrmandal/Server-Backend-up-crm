@@ -9,6 +9,7 @@ const Group = require('../models/Group');
 const User = require('../models/User');
 const TradeProfitIncentive = require('../models/TradeProfitIncentive');
 const Wallet = require('../models/Wallet');
+const { metaApi } = require('../api/metaApi');
 require('dotenv').config();
 
 class TradeSyncService {
@@ -142,7 +143,7 @@ class TradeSyncService {
             const startTimeStr = this.formatDateForAPI(startTime);
             const endTimeStr = this.formatDateForAPI(endTime);
 
-            const url = `${this.apiBaseUrl}/GetCloseTradeAllUsers`;
+            const url = `/GetCloseTradeAllUsers`;
             const params = {
                 Manager_Index: managerIndex,
                 StartTime: startTimeStr,
@@ -152,7 +153,7 @@ class TradeSyncService {
             console.log(`📡 Fetching trades from API for Manager ${managerIndex}...`);
             console.log(`📅 Time range: ${startTimeStr} to ${endTimeStr} (${daysToFetch} days - ${this.currentSyncMode} mode)`);
 
-            const response = await axios.get(url, {
+            const response = await metaApi.get(url, {
                 params,
                 // timeout: 30000
             });
