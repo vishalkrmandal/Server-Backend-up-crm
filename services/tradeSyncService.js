@@ -426,6 +426,36 @@ class TradeSyncService {
         }
     }
 
+    async getClientTotalBalance(userId) {
+        try {
+            console.log(`🔍 Calculating total MT5 balance for user: ${userId}`);
+
+            // Get all accounts for this user
+            const accounts = await Account.find({
+                user: userId,
+                status: true
+            }).select('balance mt5Account').lean();
+
+            if (accounts.length === 0) {
+                console.log(`ℹ️ No active accounts found for user: ${userId}`);
+                return 0;
+            }
+
+            console.log(`📊 Found ${accounts.length} active MT5 accounts for user`);
+
+            // Sum all balances
+            const totalBalance = accounts.reduce((sum, account) => sum + (account.balance || 0), 0);
+
+            console.log(`💰 Total MT5 balance for user: ${totalBalance}`);
+
+            return totalBalance;
+
+        } catch (error) {
+            console.error(`❌ Error calculating client total balance:`, error);
+            return 0;
+        }
+    }
+
     async createCommissionRecord(trade, account, ibConfig, level, batchId) {
         try {
             const existingCommission = await IBCommission.findOne({
@@ -466,15 +496,23 @@ class TradeSyncService {
 
             console.log(`✅ Found admin config: Level ${adminConfig.level}, Bonus: $${adminConfig.bonusPerLot}/lot, Threshold: $${adminConfig.thresholdBalance}`);
 
-            // Check threshold balance condition for level 1 downlines
+            // Check trading client's total balance first
+            const clientTotalBalance = await this.getClientTotalBalance(account.user._id);
+            const minimumClientBalance = 500;
+            console.log(`💰 Trading client total balance: ${clientTotalBalance}, Minimum required: ${minimumClientBalance}`);
+
+            // Check IB's level 1 downline balance
             const totalLevel1Balance = await this.getLevel1DownlineBalance(ibConfig._id);
-            const minimumBalanceRequired = 500; // New threshold condition
-            console.log(`💰 Total Level 1 downline balance: ${totalLevel1Balance}, Admin Threshold: ${adminConfig.thresholdBalance}, Minimum Required: ${minimumBalanceRequired}`);
+            const minimumIBBalance = 500;
+            console.log(`💰 IB's Level 1 downline balance: ${totalLevel1Balance}, Admin Threshold: ${adminConfig.thresholdBalance}, Minimum Required: ${minimumIBBalance}`);
 
             let commissionAmount;
-            // Check both conditions: admin threshold AND minimum balance requirement of 500
-            if (totalLevel1Balance < adminConfig.thresholdBalance || totalLevel1Balance < minimumBalanceRequired) {
-                console.log(`⚠️ Commission set to 0. Reason: ${totalLevel1Balance < minimumBalanceRequired ? `Balance (${totalLevel1Balance}) < minimum required (${minimumBalanceRequired})` : `Balance (${totalLevel1Balance}) < admin threshold (${adminConfig.thresholdBalance})`}`);
+            // Commission is 0 if either: trading client's balance < 500 OR IB's downline balance < 500 OR IB's downline balance < admin threshold
+            if (clientTotalBalance < minimumClientBalance) {
+                console.log(`⚠️ Commission set to 0. Trading client's balance (${clientTotalBalance}) < minimum required (${minimumClientBalance})`);
+                commissionAmount = 0;
+            } else if (totalLevel1Balance < minimumIBBalance || totalLevel1Balance < adminConfig.thresholdBalance) {
+                console.log(`⚠️ Commission set to 0 for IB ${ibConfig.userId.email}. Reason: ${totalLevel1Balance < minimumIBBalance ? `IB downline balance (${totalLevel1Balance}) < minimum (${minimumIBBalance})` : `IB downline balance (${totalLevel1Balance}) < admin threshold (${adminConfig.thresholdBalance})`}`);
                 commissionAmount = 0;
             } else {
                 commissionAmount = adminConfig.bonusPerLot * trade.volume;
