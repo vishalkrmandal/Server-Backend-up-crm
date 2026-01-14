@@ -3,7 +3,7 @@ const IBClientConfiguration = require('../../models/client/IBClientConfiguration
 const IBWithdrawal = require('../../models/IBWithdrawal');
 const Profile = require('../../models/client/Profile');
 const User = require('../../models/User');
-const WITHDRAWAL_FEE = 2;
+const WITHDRAWAL_FEE = 1;
 
 // @desc    Get user profile details for withdrawal
 // @route   GET /api/ibclients/withdrawals/profile-details
@@ -93,11 +93,11 @@ exports.requestWithdrawal = async (req, res) => {
             });
         }
 
-        // Check minimum withdrawal amount (minimum $3: $1 + $2 fee)
-        if (amount < 3) {
+        // Check minimum withdrawal amount (minimum $2: $1 + $1 fee)
+        if (amount < 2) {
             return res.status(400).json({
                 success: false,
-                message: 'Minimum withdrawal amount is $3 (includes $2 processing fee)'
+                message: 'Minimum withdrawal amount is $2 (includes $1 processing fee)'
             });
         }
 

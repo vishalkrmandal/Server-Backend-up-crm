@@ -86,11 +86,11 @@ exports.createWithdrawal = async (req, res, next) => {
         }
 
         // Add withdrawal fee validation
-        const WITHDRAWAL_FEE = 2;
-        if (amount < 3) {  // Minimum $1 + $2 fee
+        const WITHDRAWAL_FEE = 1;
+        if (amount < 2) {  // Minimum $1 + $1 fee
             return res.status(400).json({
                 success: false,
-                message: 'Minimum withdrawal amount is $3 (includes $2 processing fee)'
+                message: 'Minimum withdrawal amount is $2 (includes $1 processing fee)'
             });
         }
 
