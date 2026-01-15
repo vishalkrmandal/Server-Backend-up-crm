@@ -41,10 +41,10 @@ class EmailService {
                 attachments
             };
 
-            console.log('mail options:', mailOptions);
+            // console.log('mail options:', mailOptions);
 
             const result = await this.transporter.sendMail(mailOptions);
-            console.log('Email sent successfully:', result.messageId);
+            // console.log('Email sent successfully:', result.messageId);
             return { success: true, messageId: result.messageId };
         } catch (error) {
             console.error('Error sending email:', error);

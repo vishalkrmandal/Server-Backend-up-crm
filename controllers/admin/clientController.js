@@ -466,12 +466,12 @@ exports.getUserAccounts = async (req, res) => {
                         const balance = userInfo.Balance || userInfo.balance || 0;
                         const equity = userInfo.Equity || userInfo.equity || 0;
 
-                        console.log(`Processing account data:`, {
-                            mt5Account,
-                            balance,
-                            equity,
-                            rawData: userInfo
-                        });
+                        // console.log(`Processing account data:`, {
+                        //     mt5Account,
+                        //     balance,
+                        //     equity,
+                        //     rawData: userInfo
+                        // });
 
                         if (mt5Account) {
                             // Find the corresponding account ID
@@ -509,7 +509,7 @@ exports.getUserAccounts = async (req, res) => {
                 .select('mt5Account name accountType leverage balance equity profit')
                 .sort({ createdAt: -1 });
 
-            console.log('Updated accounts sent to frontend:', updatedAccounts.length);
+            // console.log('Updated accounts sent to frontend:', updatedAccounts.length);
 
             res.status(200).json({
                 success: true,
