@@ -183,7 +183,7 @@ exports.getPartnerCommissions = async (req, res) => {
         const userId = req.user.id;
         const partnerId = req.params.partnerId;
 
-        console.log('Getting partner commissions for userId:', userId, 'partnerId:', partnerId);
+        // console.log('Getting partner commissions for userId:', userId, 'partnerId:', partnerId);
 
         // Verify that the partner is actually a downline of the current user
         const partnerIBConfig = await IBClientConfiguration.findById(partnerId);
@@ -195,7 +195,7 @@ exports.getPartnerCommissions = async (req, res) => {
             });
         }
 
-        console.log('Found partner IB config:', partnerIBConfig);
+        // console.log('Found partner IB config:', partnerIBConfig);
 
         // Get commissions earned from this specific partner (using IB config ID)
         const commissions = await IBCommission.find({
@@ -205,7 +205,7 @@ exports.getPartnerCommissions = async (req, res) => {
             .populate('clientId', 'firstname lastname email')
             .sort({ createdAt: -1 });
 
-        console.log('Found commissions:', commissions.length);
+        // console.log('Found commissions:', commissions.length);
 
         // Get partner details
         const partner = await User.findById(partnerIBConfig.userId, 'firstname lastname email');
@@ -226,7 +226,7 @@ exports.getPartnerCommissions = async (req, res) => {
             level: commission.level
         }));
 
-        console.log('Transformed trades:', trades.length);
+        // console.log('Transformed trades:', trades.length);
 
         // Calculate totals
         const totals = {

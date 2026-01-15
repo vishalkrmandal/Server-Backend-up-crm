@@ -1077,7 +1077,7 @@ exports.getPartnersAccounts = async (req, res) => {
                         }
                     });
 
-                    console.log(`API Response for Manager ${managerIndex}:`, response.data);
+                    // console.log(`API Response for Manager ${managerIndex}:`, response.data);
 
                     // Update accounts in database if API call was successful
                     if (response.data && Array.isArray(response.data)) {
@@ -1086,12 +1086,12 @@ exports.getPartnersAccounts = async (req, res) => {
                             const balance = userInfo.Balance || userInfo.balance || 0;
                             const equity = userInfo.Equity || userInfo.equity || 0;
 
-                            console.log(`Processing account data:`, {
-                                mt5Account,
-                                balance,
-                                equity,
-                                rawData: userInfo
-                            });
+                            // console.log(`Processing account data:`, {
+                            //     mt5Account,
+                            //     balance,
+                            //     equity,
+                            //     rawData: userInfo
+                            // });
 
                             if (mt5Account) {
                                 // Find the corresponding account ID
