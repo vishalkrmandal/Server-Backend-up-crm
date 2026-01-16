@@ -460,12 +460,12 @@ exports.getUserAccounts = async (req, res) => {
                         const balance = userInfo.Balance || userInfo.balance || 0;
                         const equity = userInfo.Equity || userInfo.equity || 0;
 
-                        console.log(`Processing account data:`, {
-                            mt5Account,
-                            balance,
-                            equity,
-                            rawData: userInfo
-                        });
+                        // console.log(`Processing account data:`, {
+                        //     mt5Account,
+                        //     balance,
+                        //     equity,
+                        //     rawData: userInfo
+                        // });
 
                         if (mt5Account) {
                             // Find the corresponding account ID

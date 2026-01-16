@@ -427,9 +427,9 @@ exports.getPartnersList = async (req, res) => {
 // Get all accounts for a specific user
 exports.getPartnersAccounts = async (req, res) => {
     try {
-        console.log('Getting partners list for user:', req.user.id);
+        // console.log('Getting partners list for user:', req.user.id);
         const ibConfiguration = await IBClientConfiguration.findOne({ userId: req.user.id });
-        console.log('IB Configuration:', ibConfiguration);
+        // console.log('IB Configuration:', ibConfiguration);
 
         if (!ibConfiguration) {
             return res.status(204).json({
@@ -438,11 +438,11 @@ exports.getPartnersAccounts = async (req, res) => {
             });
         }
 
-        console.log('IB Configuration found:', ibConfiguration._id);
+        // console.log('IB Configuration found:', ibConfiguration._id);
 
         // Get all partners with levels normalized based on current user's level
         const partners = await this.getAllDownlinePartners(ibConfiguration._id, ibConfiguration.level);
-        console.log('Total partners found:', partners.length);
+        // console.log('Total partners found:', partners.length);
 
         if (partners.length === 0) {
             return res.status(200).json({
@@ -461,7 +461,7 @@ exports.getPartnersAccounts = async (req, res) => {
         }).select('mt5Account name accountType leverage balance equity managerIndex user')
             .sort({ createdAt: -1 });
 
-        console.log('Total accounts found for all partners:', allAccounts.length);
+        // console.log('Total accounts found for all partners:', allAccounts.length);
 
         if (allAccounts.length === 0) {
             return res.status(200).json({
@@ -500,7 +500,7 @@ exports.getPartnersAccounts = async (req, res) => {
                 try {
                     const response = await metaApi.post(`/GetUserInfoByAccounts`, requestData);
 
-                    console.log(`API Response for Manager ${managerIndex}:`, response.data);
+                    // console.log(`API Response for Manager ${managerIndex}:`, response.data);
 
                     // Update accounts in database if API call was successful
                     if (response.data && Array.isArray(response.data)) {
@@ -509,12 +509,12 @@ exports.getPartnersAccounts = async (req, res) => {
                             const balance = userInfo.Balance || userInfo.balance || 0;
                             const equity = userInfo.Equity || userInfo.equity || 0;
 
-                            console.log(`Processing account data:`, {
-                                mt5Account,
-                                balance,
-                                equity,
-                                rawData: userInfo
-                            });
+                            // console.log(`Processing account data:`, {
+                            //     mt5Account,
+                            //     balance,
+                            //     equity,
+                            //     rawData: userInfo
+                            // });
 
                             if (mt5Account) {
                                 // Find the corresponding account ID
@@ -529,7 +529,7 @@ exports.getPartnersAccounts = async (req, res) => {
                                         },
                                         { new: true }
                                     );
-                                    console.log(`Account updated successfully:`, updatedAccount);
+                                    // console.log(`Account updated successfully:`, updatedAccount);
                                     return updatedAccount;
                                 } else {
                                     console.log(`No account mapping found for MT5Account: ${mt5Account}`);
