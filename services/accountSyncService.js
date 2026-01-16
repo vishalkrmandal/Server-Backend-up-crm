@@ -43,14 +43,14 @@ class AccountSyncService {
                 // Run the sync immediately (no delay)
                 await this.syncAllAccounts();
 
-                // Wait 30 seconds before next sync
+                // Wait 5 seconds before next sync
                 await new Promise(resolve => setTimeout(resolve, 5000));
             } catch (error) {
                 console.error('Error in continuous sync loop:', error);
                 // Continue even if there's an error
                 this.syncStats.errorCount++;
 
-                // Wait 30 seconds even on error before retrying
+                // Wait 5 seconds even on error before retrying
                 await new Promise(resolve => setTimeout(resolve, 5000));
             }
         }
@@ -95,7 +95,7 @@ class AccountSyncService {
             let errorCount = 0;
 
             try {
-                const managerIndex = process.env.MANAGER_INDEX || '3'; // Get from env or default to 3
+                const managerIndex = process.env.MANAGER_INDEX; // Get from env or default to 3
                 const apiUrl = `/GetUserInfoByAccounts`;
                 const requestData = {
                     Manager_Index: parseInt(managerIndex),
@@ -151,7 +151,7 @@ class AccountSyncService {
             this.syncStats.status = 'idle';
 
             console.log(`✅ Account sync completed: ${updatedCount} accounts updated, ${errorCount} errors`);
-            // console.log(`🔄 Restarting sync immediately...`);
+
             console.log(`⏳ Waiting 5 seconds before next sync...`);
 
 
