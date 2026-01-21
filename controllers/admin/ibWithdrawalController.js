@@ -9,7 +9,7 @@ const mongoose = require('mongoose');
 // @access  Private (Admin)
 exports.getAllWithdrawals = async (req, res) => {
     try {
-        const { status, page = 1, limit = 10 } = req.query;
+        const { status } = req.query;
 
         // Build query
         const query = {};
@@ -17,25 +17,16 @@ exports.getAllWithdrawals = async (req, res) => {
             query.status = status;
         }
 
+        // Fetch ALL withdrawals without pagination (frontend handles it)
         const withdrawals = await IBWithdrawal.find(query)
             .populate('userId', 'firstname lastname email country')
-            .populate('ibConfigurationId', 'IBbalance referralCode')
+            .populate('ibConfigurationId', 'IBbalance referralCode level')
             .sort({ createdAt: -1 })
-            .limit(limit * 1)
-            .skip((page - 1) * limit)
             .lean();
-
-        const total = await IBWithdrawal.countDocuments(query);
 
         res.status(200).json({
             success: true,
-            withdrawals,
-            pagination: {
-                page: parseInt(page),
-                limit: parseInt(limit),
-                total,
-                pages: Math.ceil(total / limit)
-            }
+            withdrawals
         });
 
     } catch (error) {
