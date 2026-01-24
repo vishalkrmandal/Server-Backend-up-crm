@@ -4,6 +4,7 @@ const Account = require('../../models/client/Account');
 const PaymentMethod = require('../../models/PaymentMethod');
 const path = require('path');
 const fs = require('fs');
+const fsPromises = require('fs').promises;
 const ExcelJS = require('exceljs');
 const PDFDocument = require('pdfkit');
 const docx = require('docx');
@@ -11,6 +12,38 @@ const { Document, Paragraph, Table, TableRow, TableCell, TextRun } = docx;
 const axios = require('axios'); // Add this import
 const { metaApi } = require('../../api/metaApi');
 require('dotenv').config();
+
+
+
+// Helper function to save API responses to JSON file
+const saveApiResponse = async (depositId, responseType, responseData) => {
+    try {
+        const logsDir = path.join(__dirname, '..', '..', 'logs', 'deposit-api-responses');
+
+        // Create directory if it doesn't exist
+        if (!fs.existsSync(logsDir)) {
+            fs.mkdirSync(logsDir, { recursive: true });
+        }
+
+        const timestamp = new Date().toISOString().replace(/:/g, '-');
+        const filename = `deposit_${depositId}_${responseType}_${timestamp}.json`;
+        const filePath = path.join(logsDir, filename);
+
+        const logData = {
+            depositId,
+            responseType,
+            timestamp: new Date().toISOString(),
+            response: responseData
+        };
+
+        await fs.promises.writeFile(filePath, JSON.stringify(logData, null, 2));
+        console.log(`API response saved to: ${filePath}`);
+
+        return filePath;
+    } catch (error) {
+        console.error('Error saving API response:', error);
+    }
+};
 
 // Get all deposits with filtering and sorting
 exports.getDeposits = async (req, res) => {
@@ -326,12 +359,20 @@ exports.approveDeposit = async (req, res) => {
                 params: depositParams,
             });
 
+            // Save deposit API response to JSON file
+            await saveApiResponse(deposit._id, 'deposit', {
+                request: depositParams,
+                response: depositResponse.data,
+                statusCode: depositResponse.status
+            });
 
-            console.log('Deposit API Response:', depositResponse.data);
 
-            // Check if deposit was successful
-            if (!depositResponse.data || depositResponse.data.error) {
-                throw new Error(`Deposit API failed: ${depositResponse.data?.message || 'Unknown error'}`);
+            // Check if deposit was successful - verify both status code and response
+            if (depositResponse.status !== 200 || !depositResponse.data ||
+                depositResponse.data.error === true ||
+                depositResponse.data.status !== 'success' ||
+                depositResponse.data.Result !== true) {
+                throw new Error(`Deposit API failed: ${depositResponse.data?.message || depositResponse.data?.Message || 'Unknown error'}`);
             }
 
             // Step 2: Get updated balance and equity
@@ -348,9 +389,17 @@ exports.approveDeposit = async (req, res) => {
 
             console.log('Balance API Response:', balanceResponse.data);
 
+            // Save balance API response to JSON file
+            await saveApiResponse(deposit._id, 'balance', {
+                request: balanceParams,
+                response: balanceResponse.data,
+                statusCode: balanceResponse.status
+            });
+
             // Check if balance API was successful
-            if (!balanceResponse.data || balanceResponse.data.error) {
-                throw new Error(`Balance API failed: ${balanceResponse.data?.message || 'Unknown error'}`);
+            if (balanceResponse.status !== 200 || !balanceResponse.data ||
+                balanceResponse.data.error === true) {
+                throw new Error(`Balance API failed: ${balanceResponse.data?.message || balanceResponse.data?.Message || 'Unknown error'}`);
             }
 
             // Extract balance and equity from response
@@ -413,6 +462,13 @@ exports.approveDeposit = async (req, res) => {
 
         } catch (apiError) {
             console.error('External API Error:', apiError.message);
+
+            // Save error response to JSON file
+            await saveApiResponse(deposit._id, 'error', {
+                error: apiError.message,
+                response: apiError.response?.data || null,
+                statusCode: apiError.response?.status || null
+            });
 
             // Return specific error for API failures
             return res.status(400).json({

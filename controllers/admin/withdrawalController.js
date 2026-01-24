@@ -50,6 +50,37 @@ const upload = multer({
 exports.uploadPaymentProof = upload.single('proofDocument');
 
 
+// Helper function to save API responses to JSON file
+const saveApiResponse = async (withdrawalId, responseType, responseData) => {
+    try {
+        const logsDir = path.join(__dirname, '..', '..', 'logs', 'withdrawal-api-responses');
+
+        // Create directory if it doesn't exist
+        if (!fs.existsSync(logsDir)) {
+            fs.mkdirSync(logsDir, { recursive: true });
+        }
+
+        const timestamp = new Date().toISOString().replace(/:/g, '-');
+        const filename = `withdrawal_${withdrawalId}_${responseType}_${timestamp}.json`;
+        const filePath = path.join(logsDir, filename);
+
+        const logData = {
+            withdrawalId,
+            responseType,
+            timestamp: new Date().toISOString(),
+            response: responseData
+        };
+
+        await fs.promises.writeFile(filePath, JSON.stringify(logData, null, 2));
+        console.log(`API response saved to: ${filePath}`);
+
+        return filePath;
+    } catch (error) {
+        console.error('Error saving API response:', error);
+    }
+};
+
+
 exports.getAllWithdrawals = async (req, res) => {
 
     try {
@@ -117,7 +148,7 @@ exports.approveWithdrawal = async (req, res) => {
         const mt5Response = await callMT5WithdrawAPI(
             withdrawal.account.mt5Account,
             withdrawal.amount,
-            `Withdrawal approval for ${withdrawal.user.firstname} ${withdrawal.user.lastname}`
+            `Withdrawal approval for ${withdrawal.user.firstname} ${withdrawal.user.lastname} - ID: ${withdrawal._id}`
         );
 
         if (!mt5Response.success) {
@@ -293,9 +324,21 @@ async function callMT5WithdrawAPI(mt5Account, amount, comment) {
             params
         });
 
+        // Save API response to JSON file (extract withdrawalId from comment if available)
+        const withdrawalIdMatch = comment.match(/withdrawal[_\s]?(\w+)/i);
+        const withdrawalId = withdrawalIdMatch ? withdrawalIdMatch[1] : 'unknown';
+        await saveApiResponse(withdrawalId, 'withdrawal', {
+            request: params,
+            response: response.data,
+            statusCode: response.status
+        });
 
-        // Check if the response indicates success
-        if (response.data && response.data.status === 'success' && response.data.Result === true) {
+        // Check if the response indicates success - verify both status code and response
+        if (response.status === 200 &&
+            response.data &&
+            response.data.error !== true &&
+            response.data.status === 'success' &&
+            response.data.Result === true) {
             return {
                 success: true,
                 data: response.data
@@ -310,6 +353,16 @@ async function callMT5WithdrawAPI(mt5Account, amount, comment) {
 
     } catch (error) {
         console.error('MT5 API Error:', error.response?.data || error.message);
+
+        // Save error response to JSON file
+        const withdrawalIdMatch = comment.match(/ID:\s*(\w+)/i);
+        const withdrawalId = withdrawalIdMatch ? withdrawalIdMatch[1] : 'unknown';
+        await saveApiResponse(withdrawalId, 'error', {
+            request: params,
+            error: error.message,
+            response: error.response?.data || null,
+            statusCode: error.response?.status || null
+        });
 
         return {
             success: false,
