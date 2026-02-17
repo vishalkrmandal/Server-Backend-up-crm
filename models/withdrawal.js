@@ -1,4 +1,4 @@
-//Backend\models\withdrawal.js
+// Backend\models\withdrawal.js
 
 const mongoose = require('mongoose');
 
@@ -23,25 +23,24 @@ const WithdrawalSchema = new mongoose.Schema({
     },
     amount: {
         type: Number,
-        required: true,
+        required: true
     },
-    amountToReceive: {  // ADD THIS
+    amountToReceive: {
         type: Number,
-        required: true,
+        required: true
     },
-    processingFee: {  // ADD THIS
-        type: Number,
-        // default: 1
+    processingFee: {
+        type: Number
     },
     paymentMethod: {
         type: String,
-        required: true,
+        required: true
     },
     bankDetails: {
         bankName: String,
         accountHolderName: String,
         accountNumber: String,
-        ifscCode: String,
+        ifscCode: String
     },
     eWalletDetails: {
         walletId: { type: String },
@@ -52,6 +51,28 @@ const WithdrawalSchema = new mongoose.Schema({
         enum: ['Pending', 'Approved', 'Rejected'],
         default: 'Pending'
     },
+
+    // ── OTP audit fields ───────────────────────────────────────────────
+    // All three are set server-side only inside withdrawalController.
+    // The client never sends these — they are set after OTP is verified.
+    otpVerified: {
+        type: Boolean,
+        required: true,
+        default: false
+    },
+    otpVerifiedAt: {
+        // Exact timestamp when the OTP was successfully verified
+        type: Date,
+        default: null
+    },
+    otpEmailSentTo: {
+        // Email address the OTP was sent to at time of withdrawal request
+        // Stored for audit — useful if user changes email later
+        type: String,
+        default: null
+    },
+    // ──────────────────────────────────────────────────────────────────
+
     requestedDate: {
         type: Date,
         default: Date.now
