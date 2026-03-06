@@ -59,10 +59,12 @@ exports.createDeposit = async (req, res, next) => {
         const { accountId, amount, paymentMethodId, paymentType, transactionId } = req.body;
 
         // Validate amount
-        if (amount < 0) {
+
+        const MIN_DEPOSIT =100;
+        if (!amount || Number(amount) < MIN_DEPOSIT) {
             return res.status(400).json({
                 success: false,
-                message: 'Invalid deposit amount'
+                message: `Minimum deposit amount required is $${MIN_DEPOSIT}`
             });
         }
 
